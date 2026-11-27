@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaigonBite OFDH — Order, Promotion & Reporting Subsystem (Team F9)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Configure Tailwind custom design tokens matching SaigonBite OFDH Design System
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1E3A5F',
+              dark: '#152A45',
+              light: '#2A4E7E',
+            },
+            action: {
+              DEFAULT: '#1A73E8',
+              hover: '#1557B0',
+            },
+            brandGreen: {
+              DEFAULT: '#2E7D32',
+              hover: '#1B5E20',
+            },
+            brandAmber: {
+              DEFAULT: '#E65100',
+            },
+            brandRed: {
+              DEFAULT: '#C62828',
+              hover: '#A11D1D',
+            },
+            surface: '#F8FAFC',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-surface text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ====================================================================== -->
+  <!-- TOP NAVIGATION HEADER                                                  -->
+  <!-- ====================================================================== -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand & Reset Button -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <!-- Brand Logo Icon -->
+          <div class="w-10 h-10 rounded-xl bg-action flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h18M5 13a7 7 0 0114 0M12 6V4m-7 9v2a4 4 0 004 4h6a4 4 0 004-4v-2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">SaigonBite OFDH</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-blue-100 border border-white/15">
+                v1.0-part3
+              </span>
+            </div>
+            <p class="text-xs text-slate-300">Team F9 &bull; Order, Promotion &amp; Reporting Subsystem</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Live Sync Badge + Reset Demo Data -->
+        <div class="flex items-center gap-2.5">
+          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Shared Live State
+          </span>
+          <button
+            id="btn-reset-demo"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition focus:outline-none focus:ring-2 focus:ring-blue-400"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset Demo Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs Row -->
+      <nav class="flex items-center gap-1.5 py-2 overflow-x-auto" aria-label="Subsystem Use Cases">
+        <button
+          type="button"
+          data-tab="uc1"
+          class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+          </svg>
+          <span>Track Order (UC1)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="uc2"
+          class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Kitchen Queue (UC2)</span>
+          <span id="badge-pending-count" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-navy">0</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="uc3"
+          class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
+          <span>Voucher Console (UC3)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="uc4"
+          class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Management Reports (UC4)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                 -->
+  <!-- ====================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================================================================== -->
+    <!-- TAB 1: UC1 - TRACK AN ORDER (Author: 524H0129)                       -->
+    <!-- ==================================================================== -->
+    <section id="panel-uc1" class="tab-panel space-y-6">
+      <!-- Tab Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy">Customer Order Tracking</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Query real-time order fulfilment status, itemized pricing breakdown, and timestamped audit logs.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-action border border-blue-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+          Author: 524H0129 (Phung Mau Tien)
+        </span>
+      </div>
+
+      <!-- Search Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <form id="uc1-search-form" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <label for="uc1-order-id" class="sr-only">Order ID</label>
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+              </svg>
+            </div>
+            <input
+              id="uc1-order-id"
+              type="text"
+              value="SB-882391"
+              placeholder="Enter Order ID (e.g., SB-882391)"
+              class="w-full pl-11 pr-4 py-3 rounded-lg border border-slate-300 text-sm sm:text-base font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-action focus:border-action uppercase"
+            />
+          </div>
+          <button
+            type="submit"
+            class="px-6 py-3 rounded-lg bg-action hover:bg-action-hover text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Track Now
+          </button>
+        </form>
+
+        <!-- Quick-Test Sample Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs font-medium text-slate-500">Quick-test IDs:</span>
+          <button type="button" data-quick-order="SB-882391" class="uc1-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-action text-slate-700 border border-slate-200 transition">
+            SB-882391
+          </button>
+          <button type="button" data-quick-order="SB-882388" class="uc1-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-action text-slate-700 border border-slate-200 transition">
+            SB-882388
+          </button>
+          <button type="button" data-quick-order="SB-882390" class="uc1-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-action text-slate-700 border border-slate-200 transition">
+            SB-882390
+          </button>
+          <button type="button" data-quick-order="SB-000000" class="uc1-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 hover:bg-red-100 text-brandRed border border-red-200 transition">
+            SB-000000 (Test Error)
+          </button>
+        </div>
+      </div>
+
+      <!-- UC1 Dynamic Result Container (Error Alert or Order Details) -->
+      <div id="uc1-result-container" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 2: UC2 - CONFIRM OR REJECT AN INCOMING ORDER (Author: 524H0129)  -->
+    <!-- ==================================================================== -->
+    <section id="panel-uc2" class="tab-panel hidden space-y-6">
+      <!-- Tab Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy">Hub Kitchen Incoming Queue</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Inspect pending ('Placed') orders against live hub capacity and confirm or reject with a mandatory reason.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-action border border-blue-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+          Author: 524H0129 (Phung Mau Tien)
+        </span>
+      </div>
+
+      <!-- Control Bar + Live Capacity Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div class="md:col-span-5">
+            <label for="uc2-hub-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Assigned Cloud-Kitchen Hub</label>
+            <select
+              id="uc2-hub-select"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            ></select>
+          </div>
+
+          <div class="md:col-span-4">
+            <label for="uc2-staff-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Kitchen Staff Name (Audit Log)</label>
+            <input
+              id="uc2-staff-name"
+              type="text"
+              value="Chef_An"
+              placeholder="e.g., Chef_An"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div class="md:col-span-3">
+            <button
+              id="uc2-refresh-btn"
+              type="button"
+              class="w-full px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-200 transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refresh Queue
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Hub Capacity Progress Bar -->
+        <div id="uc2-capacity-banner" class="rounded-xl border p-4 transition"></div>
+      </div>
+
+      <!-- Exception E2 Inline Alert Area -->
+      <div id="uc2-alert-area" class="hidden"></div>
+
+      <!-- Incoming Pending Orders Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-navy">Incoming Orders Queue (Status = 'Placed')</h3>
+            <p class="text-xs text-slate-500">Confirming an order increments active hub load and updates UC1 &amp; UC4 immediately.</p>
+          </div>
+          <span id="uc2-queue-count-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-brandAmber border border-amber-200">
+            0 Pending
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-5 py-3.5 text-left">Order ID</th>
+                <th class="px-5 py-3.5 text-left">Created Time</th>
+                <th class="px-5 py-3.5 text-left">Items &amp; Virtual Brands</th>
+                <th class="px-5 py-3.5 text-right">Total (VND)</th>
+                <th class="px-5 py-3.5 text-center">Payment</th>
+                <th class="px-5 py-3.5 text-right">Kitchen Action</th>
+              </tr>
+            </thead>
+            <tbody id="uc2-orders-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 3: UC3 - MANAGE VOUCHERS (Author: 524H0127)                      -->
+    <!-- ==================================================================== -->
+    <section id="panel-uc3" class="tab-panel hidden space-y-6">
+      <!-- Tab Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy">Promotional Voucher Management Console</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Create, update, validate, and archive promotional voucher rules with full historical order integrity.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+          Author: 524H0127 (Nguyen Hoang Phu Thinh)
+        </span>
+      </div>
+
+      <!-- Toolbar Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <label for="uc3-search-input" class="sr-only">Filter by voucher code</label>
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+          </div>
+          <input
+            id="uc3-search-input"
+            type="text"
+            placeholder="Filter vouchers by code (e.g., SGBITE20)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-action focus:border-action uppercase"
+          />
+        </div>
+
+        <button
+          id="uc3-new-voucher-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-lg bg-action hover:bg-action-hover text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          + New Voucher
+        </button>
+      </div>
+
+      <!-- Voucher Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-navy">Voucher Campaign Registry</h3>
+          <span id="uc3-count-label" class="text-xs font-medium text-slate-500">0 vouchers</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-5 py-3.5 text-left">Voucher Code</th>
+                <th class="px-5 py-3.5 text-left">Type</th>
+                <th class="px-5 py-3.5 text-right">Value</th>
+                <th class="px-5 py-3.5 text-right">Min Order</th>
+                <th class="px-5 py-3.5 text-center">Usage</th>
+                <th class="px-5 py-3.5 text-left">Validity Period</th>
+                <th class="px-5 py-3.5 text-center">Status</th>
+                <th class="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="uc3-vouchers-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 4: UC4 - PRODUCE MANAGEMENT REPORTS (Author: 524H0127)           -->
+    <!-- ==================================================================== -->
+    <section id="panel-uc4" class="tab-panel hidden space-y-6">
+      <!-- Tab Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy">Operations Management Reports</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Generate filtered Sales Revenue, Hub Workload, and Delivery Performance KPIs with persistent snapshots.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+          Author: 524H0127 (Nguyen Hoang Phu Thinh)
+        </span>
+      </div>
+
+      <!-- Filter Bar Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <form id="uc4-filter-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-3">
+            <label for="uc4-report-type" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Report Type</label>
+            <select
+              id="uc4-report-type"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            >
+              <option value="SALES">SALES (Net Revenue)</option>
+              <option value="HUB_WORKLOAD">HUB_WORKLOAD (Acceptance &amp; Load)</option>
+              <option value="DELIVERY_PERFORMANCE">DELIVERY_PERFORMANCE (Delivery SLA)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="uc4-hub-filter" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Target Hub</label>
+            <select
+              id="uc4-hub-filter"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            ></select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="uc4-date-from" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Date From</label>
+            <input
+              id="uc4-date-from"
+              type="date"
+              value="2026-11-01"
+              class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="uc4-date-to" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Date To</label>
+            <input
+              id="uc4-date-to"
+              type="date"
+              value="2026-11-30"
+              class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div class="lg:col-span-2">
+            <button
+              type="submit"
+              class="w-full px-4 py-2.5 rounded-lg bg-action hover:bg-action-hover text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Generate Report
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- UC4 Validation / Empty Period Alert Area -->
+      <div id="uc4-alert-area" class="hidden"></div>
+
+      <!-- 4 Executive KPI Cards -->
+      <div id="uc4-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Hub Performance Breakdown Table (PII-Masked per NFR3) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-navy">Hub Performance Breakdown</h3>
+            <p id="uc4-breakdown-subtitle" class="text-xs text-slate-500">Aggregated hub metrics for selected period</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+            <svg class="w-3.5 h-3.5 text-brandGreen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            NFR3 Compliant: Aggregate Only (No Customer PII)
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-5 py-3.5 text-left">Hub ID</th>
+                <th class="px-5 py-3.5 text-left">Hub Name</th>
+                <th class="px-5 py-3.5 text-right">Total Orders</th>
+                <th class="px-5 py-3.5 text-right">Confirmed</th>
+                <th class="px-5 py-3.5 text-right">Rejected</th>
+                <th class="px-5 py-3.5 text-right">Net Revenue (VND)</th>
+                <th class="px-5 py-3.5 text-right">Avg Delivery (Mins)</th>
+              </tr>
+            </thead>
+            <tbody id="uc4-breakdown-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Saved ManagementReport Snapshots Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-navy">Saved Report Snapshots (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">management_reports</code>)</h3>
+            <p class="text-xs text-slate-500">Every valid report generation persists an immutable ManagementReport record.</p>
+          </div>
+          <span id="uc4-snapshots-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-action border border-blue-200">
+            0 Snapshots
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-5 py-3.5 text-left">Report ID</th>
+                <th class="px-5 py-3.5 text-left">Report Type</th>
+                <th class="px-5 py-3.5 text-left">Target Hub</th>
+                <th class="px-5 py-3.5 text-left">Date Range</th>
+                <th class="px-5 py-3.5 text-right">Net Revenue (VND)</th>
+                <th class="px-5 py-3.5 text-left">Generated At</th>
+              </tr>
+            </thead>
+            <tbody id="uc4-snapshots-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- FOOTER                                                                 -->
+  <!-- ====================================================================== -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <span class="font-semibold text-navy">SaigonBite OFDH Platform</span> &mdash; Requirements Analysis &amp; Design (RAD Sem01_2627)
+      </div>
+      <div>
+        Team F9: <span class="font-medium text-slate-700">524H0127 Nguyen Hoang Phu Thinh</span> (UC3, UC4) &bull;
+        <span class="font-medium text-slate-700">524H0129 Phung Mau Tien</span> (UC1, UC2)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: UC2 REJECT ORDER MODAL                                        -->
+  <!-- ====================================================================== -->
+  <div id="modal-reject" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modal-reject-title">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-red-50 border-b border-red-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brandRed/10 text-brandRed flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="modal-reject-title" class="text-base font-bold text-brandRed">Reject Incoming Order</h3>
+            <p class="text-xs text-red-700/80">Order ID: <span id="reject-modal-order-id" class="font-bold"></span></p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-reject-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-red-100/60 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="uc2-reject-form" class="p-6 space-y-4">
+        <input type="hidden" id="reject-order-id-hidden" />
+        <div>
+          <label for="reject-reason-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Structured Rejection Reason <span class="text-brandRed">*</span>
+          </label>
+          <select
+            id="reject-reason-select"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brandRed focus:border-brandRed"
+            required
+          >
+            <option value="Ingredient Out of Stock">Ingredient Out of Stock</option>
+            <option value="Kitchen Overloaded">Kitchen Overloaded</option>
+            <option value="Kitchen Equipment Issue">Kitchen Equipment Issue</option>
+            <option value="Customer Unreachable">Customer Unreachable</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="reject-remarks-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Optional Additional Remarks
+          </label>
+          <textarea
+            id="reject-remarks-input"
+            rows="3"
+            placeholder="e.g., Out of crispy chicken breast until 14:00..."
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brandRed focus:border-brandRed"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            id="btn-cancel-reject"
+            class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-lg bg-brandRed hover:bg-brandRed-hover text-white font-semibold text-sm shadow-sm transition"
+          >
+            Confirm Rejection
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: UC3 CREATE / EDIT VOUCHER MODAL                               -->
+  <!-- ====================================================================== -->
+  <div id="modal-voucher" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modal-voucher-title">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+        <div>
+          <h3 id="modal-voucher-title" class="text-base font-bold">Create New Promotional Voucher</h3>
+          <p class="text-xs text-slate-300">Rules validated against Voucher.validateRules() (Exception E3)</p>
+        </div>
+        <button type="button" id="btn-close-voucher-modal" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="uc3-voucher-form" class="p-6 space-y-4">
+        <input type="hidden" id="voucher-mode" value="create" />
+
+        <!-- Inline Error Banner (Exception E3) -->
+        <div id="voucher-modal-error" class="hidden rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-brandRed font-medium flex items-start gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="voucher-modal-error-text"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="v-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Voucher Code *</label>
+            <input
+              id="v-code"
+              type="text"
+              placeholder="e.g., WELCOME50"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-action focus:border-action disabled:bg-slate-100 disabled:text-slate-500"
+            />
+          </div>
+
+          <div>
+            <label for="v-type" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Discount Type *</label>
+            <select
+              id="v-type"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            >
+              <option value="FIXED">FIXED (VND)</option>
+              <option value="PERCENT">PERCENT (%)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="v-value" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Discount Value *</label>
+            <input
+              id="v-value"
+              type="number"
+              step="any"
+              placeholder="e.g., 50000 or 20"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div>
+            <label for="v-min-order" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Min Order Amount (VND)</label>
+            <input
+              id="v-min-order"
+              type="number"
+              step="1000"
+              value="150000"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div>
+            <label for="v-limit" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Usage Limit *</label>
+            <input
+              id="v-limit"
+              type="number"
+              step="1"
+              value="100"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div class="hidden sm:block"></div>
+
+          <div>
+            <label for="v-valid-from" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Valid From *</label>
+            <input
+              id="v-valid-from"
+              type="date"
+              value="2026-11-01"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+
+          <div>
+            <label for="v-valid-to" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Valid To *</label>
+            <input
+              id="v-valid-to"
+              type="date"
+              value="2026-12-31"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-action focus:border-action"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button
+            type="button"
+            id="btn-cancel-voucher"
+            class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="btn-save-voucher"
+            class="px-5 py-2.5 rounded-lg bg-action hover:bg-action-hover text-white font-semibold text-sm shadow-sm transition"
+          >
+            Save Voucher
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                           -->
+  <!-- ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (3-LAYER ARCHITECTURE IN-BROWSER)               -->
+  <!-- ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+       * 1. INITIAL SEED DATA (Matches schema_and_seed.sql & Test Cases T-01..T-08)
+       * ==================================================================== */
+      const INITIAL_SEED_DATA = {
+        hubs: [
+          {
+            hubId: 'HUB-Q1',
+            hubName: 'SaigonBite District 1 Central',
+            district: 'District 1',
+            maxCapacity: 20,
+            activeOrderCount: 14,
+            status: 'Open',
+          },
+          {
+            hubId: 'HUB-Q7',
+            hubName: 'SaigonBite Phu My Hung',
+            district: 'District 7',
+            maxCapacity: 15,
+            activeOrderCount: 6,
+            status: 'Open',
+          },
+          {
+            hubId: 'HUB-Q3',
+            hubName: 'SaigonBite District 3 Express',
+            district: 'District 3',
+            maxCapacity: 20,
+            activeOrderCount: 20,
+            status: 'Busy',
+          },
+        ],
+        vouchers: [
+          {
+            voucherCode: 'SGBITE20',
+            discountType: 'PERCENT',
+            discountValue: 20,
+            minOrderAmount: 100000,
+            usageLimit: 50,
+            usedCount: 12,
+            validFrom: '2026-10-01',
+            validTo: '2026-12-31',
+            isActive: true,
+          },
+          {
+            voucherCode: 'SUMMER10',
+            discountType: 'PERCENT',
+            discountValue: 10,
+            minOrderAmount: 80000,
+            usageLimit: 50,
+            usedCount: 50,
+            validFrom: '2026-06-01',
+            validTo: '2026-08-31',
+            isActive: false,
+          },
+        ],
+        orders: [
+          {
+            orderId: 'SB-882388',
+            hubId: 'HUB-Q1',
+            voucherCode: 'SGBITE20',
+            customerName: 'Nguyen Thanh Nam',
+            paymentMethod: 'Online',
+            currentStatus: 'Delivered',
+            deliveryDurationMins: 22,
+            createdAt: '2026-11-10 12:15:00',
+            subtotalAmount: 200000,
+            discountAmount: 40000,
+            deliveryFee: 15000,
+            totalAmount: 175000,
+            items: [
+              { dishName: 'Special Grilled Pork Broken Rice', brandName: 'Com Tam Saigon', quantity: 2, unitPrice: 100000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-10 12:15:00', changedBy: 'System', remarks: 'Order submitted' },
+              { status: 'Kitchen Confirmed', changedAt: '2026-11-10 12:17:00', changedBy: 'Chef_An', remarks: 'Confirmed by kitchen' },
+              { status: 'Delivered', changedAt: '2026-11-10 12:39:00', changedBy: 'Shipper_04', remarks: 'Delivered on time' },
+            ],
+          },
+          {
+            orderId: 'SB-882389',
+            hubId: 'HUB-Q7',
+            voucherCode: null,
+            customerName: 'Vo Thi Kim Ngan',
+            paymentMethod: 'COD',
+            currentStatus: 'Delivered',
+            deliveryDurationMins: 28,
+            createdAt: '2026-11-12 18:20:00',
+            subtotalAmount: 120000,
+            discountAmount: 0,
+            deliveryFee: 15000,
+            totalAmount: 135000,
+            items: [
+              { dishName: 'Honey Pork Cutlet Rice', brandName: 'Xeo Gau Kitchen', quantity: 2, unitPrice: 60000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-12 18:20:00', changedBy: 'System', remarks: 'Order submitted' },
+              { status: 'Kitchen Confirmed', changedAt: '2026-11-12 18:22:00', changedBy: 'Chef_Binh', remarks: 'Confirmed by kitchen' },
+              { status: 'Delivered', changedAt: '2026-11-12 18:50:00', changedBy: 'Shipper_09', remarks: 'COD cash collected' },
+            ],
+          },
+          {
+            orderId: 'SB-882390',
+            hubId: 'HUB-Q7',
+            voucherCode: null,
+            customerName: 'David Miller',
+            paymentMethod: 'Online',
+            currentStatus: 'Rejected',
+            deliveryDurationMins: null,
+            createdAt: '2026-11-14 19:05:00',
+            subtotalAmount: 80000,
+            discountAmount: 0,
+            deliveryFee: 15000,
+            totalAmount: 95000,
+            items: [
+              { dishName: 'Spicy Beef Noodle Soup', brandName: 'Pho Saigon', quantity: 1, unitPrice: 80000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-14 19:05:00', changedBy: 'System', remarks: 'Order submitted' },
+              { status: 'Rejected', changedAt: '2026-11-14 19:07:00', changedBy: 'Chef_Binh', remarks: 'Ingredient Out of Stock' },
+            ],
+          },
+          {
+            orderId: 'SB-882391',
+            hubId: 'HUB-Q1',
+            voucherCode: 'SGBITE20',
+            customerName: 'Le Minh Anh',
+            paymentMethod: 'Online',
+            currentStatus: 'Placed',
+            deliveryDurationMins: null,
+            createdAt: '2026-11-16 11:30:00',
+            subtotalAmount: 150000,
+            discountAmount: 30000,
+            deliveryFee: 15000,
+            totalAmount: 135000,
+            items: [
+              { dishName: 'Grilled Pork Broken Rice', brandName: 'Com Tam Saigon', quantity: 1, unitPrice: 85000 },
+              { dishName: 'Crispy Pork Cutlet Rice', brandName: 'Xeo Gau Kitchen', quantity: 1, unitPrice: 65000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-16 11:30:00', changedBy: 'System', remarks: 'Order submitted' },
+            ],
+          },
+          {
+            orderId: 'SB-882392',
+            hubId: 'HUB-Q1',
+            voucherCode: null,
+            customerName: 'Tran Quoc Bao',
+            paymentMethod: 'COD',
+            currentStatus: 'Placed',
+            deliveryDurationMins: null,
+            createdAt: '2026-11-16 11:34:00',
+            subtotalAmount: 130000,
+            discountAmount: 0,
+            deliveryFee: 10000,
+            totalAmount: 140000,
+            items: [
+              { dishName: 'Rare Beef Pho', brandName: 'Pho Saigon', quantity: 2, unitPrice: 65000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-16 11:34:00', changedBy: 'System', remarks: 'Order submitted' },
+            ],
+          },
+          {
+            orderId: 'SB-882393',
+            hubId: 'HUB-Q1',
+            voucherCode: null,
+            customerName: 'Pham Thu Ha',
+            paymentMethod: 'COD',
+            currentStatus: 'Placed',
+            deliveryDurationMins: null,
+            createdAt: '2026-11-16 11:36:00',
+            subtotalAmount: 60000,
+            discountAmount: 0,
+            deliveryFee: 15000,
+            totalAmount: 75000,
+            items: [
+              { dishName: 'Crispy Chicken Rice', brandName: 'Xeo Gau Kitchen', quantity: 1, unitPrice: 60000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-16 11:36:00', changedBy: 'System', remarks: 'Order submitted' },
+            ],
+          },
+          {
+            orderId: 'SB-882394',
+            hubId: 'HUB-Q3',
+            voucherCode: null,
+            customerName: 'Hoang Gia Huy',
+            paymentMethod: 'Online',
+            currentStatus: 'Placed',
+            deliveryDurationMins: null,
+            createdAt: '2026-11-16 11:40:00',
+            subtotalAmount: 90000,
+            discountAmount: 0,
+            deliveryFee: 15000,
+            totalAmount: 105000,
+            items: [
+              { dishName: 'Banh Mi Thit Nuong Combo', brandName: 'Saigon Banh Mi', quantity: 2, unitPrice: 45000 },
+            ],
+            history: [
+              { status: 'Placed', changedAt: '2026-11-16 11:40:00', changedBy: 'System', remarks: 'Order submitted' },
+            ],
+          },
+        ],
+      };
+
+      /* ====================================================================
+       * 2. SHARED IN-MEMORY STATE & UTILITIES
+       * ==================================================================== */
+      const ORDER_STEPS = [
+        'Placed',
+        'Kitchen Confirmed',
+        'Preparing',
+        'Ready for Pickup',
+        'Out for Delivery',
+        'Delivered',
+      ];
+
+      const CONFIRMED_STATES = new Set([
+        'Kitchen Confirmed',
+        'Preparing',
+        'Ready for Pickup',
+        'Out for Delivery',
+        'Delivered',
+      ]);
+
+      let AppState = {
+        hubs: [],
+        vouchers: [],
+        orders: [],
+        reportSnapshots: [],
+        activeTab: 'uc1',
+        uc4Initialized: false,
+        snapshotCounter: 1,
+        selectedHubId: 'HUB-Q1',
+      };
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatVND(amount) {
+        return `${Number(amount || 0).toLocaleString('en-US')} VND`;
+      }
+
+      function formatNowTimestamp() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function getStatusBadgeHtml(status) {
+        const map = {
+          Placed: 'bg-amber-50 text-brandAmber border-amber-200',
+          'Kitchen Confirmed': 'bg-blue-50 text-action border-blue-200',
+          Preparing: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          'Ready for Pickup': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+          'Out for Delivery': 'bg-purple-50 text-purple-700 border-purple-200',
+          Delivered: 'bg-emerald-50 text-brandGreen border-emerald-200',
+          Rejected: 'bg-red-50 text-brandRed border-red-200',
+          Cancelled: 'bg-slate-100 text-slate-600 border-slate-300',
+          Failed: 'bg-red-50 text-brandRed border-red-200',
+        };
+        const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">${escapeHtml(status)}</span>`;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const styles = {
+          success: {
+            bg: 'bg-emerald-700 text-white',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />',
+          },
+          error: {
+            bg: 'bg-brandRed text-white',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+          },
+          info: {
+            bg: 'bg-navy text-white',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+          },
+        };
+        const cfg = styles[type] || styles.info;
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg ${cfg.bg} text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
+        toast.innerHTML = `
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${cfg.icon}</svg>
+          <span class="flex-1">${escapeHtml(message)}</span>
+        `;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function updateGlobalPendingBadge() {
+        const pendingTotal = AppState.orders.filter((o) => o.currentStatus === 'Placed').length;
+        const badge = document.getElementById('badge-pending-count');
+        badge.textContent = pendingTotal;
+        badge.className = pendingTotal > 0
+          ? 'ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-navy'
+          : 'ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-white/20 text-white';
+      }
+
+      /* ====================================================================
+       * 3. CONTROLLERS (Mirroring Python Controllers in Section 4.3.5)
+       * ==================================================================== */
+
+      // --- UC1 Controller: OrderTrackingController (Author: 524H0129) ---
+      const OrderTrackingController = {
+        trackOrder(rawOrderId) {
+          const cleanId = (rawOrderId || '').trim().toUpperCase();
+          const order = AppState.orders.find((o) => o.orderId === cleanId);
+          if (!order) {
+            return {
+              ok: false,
+              error: `Order ID ${cleanId || '(empty)'} not found. Please verify your code and try again.`,
+            };
+          }
+          const hub = AppState.hubs.find((h) => h.hubId === order.hubId);
+          return { ok: true, order, hub };
+        },
+      };
+
+      // --- UC2 Controller: KitchenOrderController (Author: 524H0129) ---
+      const KitchenOrderController = {
+        getPendingOrders(hubId) {
+          const hub = AppState.hubs.find((h) => h.hubId === hubId);
+          const pendingOrders = AppState.orders
+            .filter((o) => o.hubId === hubId && o.currentStatus === 'Placed')
+            .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+          return { hub, pendingOrders };
+        },
+
+        confirmOrder(orderId, staffName) {
+          const order = AppState.orders.find((o) => o.orderId === orderId);
+          if (!order) return { ok: false, error: `Order ${orderId} not found.` };
+          if (order.currentStatus !== 'Placed') {
+            return { ok: false, error: `Only 'Placed' orders can be confirmed.` };
+          }
+          const hub = AppState.hubs.find((h) => h.hubId === order.hubId);
+          // Exception E2: Hub Capacity Reached
+          if (hub.activeOrderCount >= hub.maxCapacity) {
+            return {
+              ok: false,
+              error: `Hub ${hub.hubId} has reached maximum kitchen capacity (${hub.activeOrderCount}/${hub.maxCapacity}). Confirmation blocked.`,
+            };
+          }
+
+          order.currentStatus = 'Kitchen Confirmed';
+          hub.activeOrderCount += 1;
+          if (hub.activeOrderCount >= hub.maxCapacity) {
+            hub.status = 'Busy';
+          }
+          const staff = (staffName || '').trim() || 'Chef_An';
+          order.history.push({
+            status: 'Kitchen Confirmed',
+            changedAt: formatNowTimestamp(),
+            changedBy: staff,
+            remarks: 'Confirmed by kitchen',
+          });
+          return { ok: true, order, hub };
+        },
+
+        rejectOrder(orderId, reason, optionalRemarks, staffName) {
+          const order = AppState.orders.find((o) => o.orderId === orderId);
+          if (!order) return { ok: false, error: `Order ${orderId} not found.` };
+          if (order.currentStatus !== 'Placed') {
+            return { ok: false, error: `Only 'Placed' orders can be rejected.` };
+          }
+          if (!reason || !reason.trim()) {
+            return { ok: false, error: 'A structured rejection reason is mandatory.' };
+          }
+
+          order.currentStatus = 'Rejected';
+          const staff = (staffName || '').trim() || 'Chef_An';
+          const combinedRemarks = optionalRemarks && optionalRemarks.trim()
+            ? `${reason.trim()} — ${optionalRemarks.trim()}`
+            : reason.trim();
+
+          order.history.push({
+            status: 'Rejected',
+            changedAt: formatNowTimestamp(),
+            changedBy: staff,
+            remarks: combinedRemarks,
+          });
+          return { ok: true, order };
+        },
+      };
+
+      // --- UC3 Controller: VoucherController (Author: 524H0127) ---
+      const VoucherController = {
+        validateRules(v, isCreate) {
+          if (!v.voucherCode) return 'Voucher code cannot be empty.';
+          if (isCreate && AppState.vouchers.some((existing) => existing.voucherCode === v.voucherCode)) {
+            return `Voucher code ${v.voucherCode} already exists.`;
+          }
+          if (!['PERCENT', 'FIXED'].includes(v.discountType)) {
+            return "Discount type must be 'PERCENT' or 'FIXED'.";
+          }
+          if (Number.isNaN(v.discountValue) || v.discountValue <= 0) {
+            return 'Discount value must be greater than 0.';
+          }
+          if (v.discountType === 'PERCENT' && v.discountValue > 100) {
+            return 'Percentage discount cannot exceed 100%.';
+          }
+          if (Number.isNaN(v.minOrderAmount) || v.minOrderAmount < 0) {
+            return 'Minimum order amount cannot be negative.';
+          }
+          if (Number.isNaN(v.usageLimit) || v.usageLimit <= 0) {
+            return 'Usage limit must be greater than 0.';
+          }
+          if (!v.validFrom || !v.validTo) {
+            return 'Both Valid From and Valid To dates are required.';
+          }
+          if (v.validTo < v.validFrom) {
+            return 'Valid To date cannot be earlier than Valid From date.';
+          }
+          return null;
+        },
+
+        createVoucher(payload) {
+          const candidate = {
+            voucherCode: (payload.voucherCode || '').trim().toUpperCase(),
+            discountType: payload.discountType,
+            discountValue: parseFloat(payload.discountValue),
+            minOrderAmount: parseFloat(payload.minOrderAmount || 0),
+            usageLimit: parseInt(payload.usageLimit, 10),
+            usedCount: 0,
+            validFrom: payload.validFrom,
+            validTo: payload.validTo,
+            isActive: true,
+          };
+          const err = this.validateRules(candidate, true);
+          if (err) return { ok: false, error: err };
+
+          AppState.vouchers.unshift(candidate);
+          return { ok: true, voucher: candidate };
+        },
+
+        updateVoucher(code, payload) {
+          const target = AppState.vouchers.find((v) => v.voucherCode === code);
+          if (!target) return { ok: false, error: `Voucher ${code} not found.` };
+
+          const updated = {
+            ...target,
+            discountType: payload.discountType,
+            discountValue: parseFloat(payload.discountValue),
+            minOrderAmount: parseFloat(payload.minOrderAmount || 0),
+            usageLimit: parseInt(payload.usageLimit, 10),
+            validFrom: payload.validFrom,
+            validTo: payload.validTo,
+          };
+          const err = this.validateRules(updated, false);
+          if (err) return { ok: false, error: err };
+
+          Object.assign(target, updated);
+          return { ok: true, voucher: target };
+        },
+
+        archiveVoucher(code) {
+          const target = AppState.vouchers.find((v) => v.voucherCode === code);
+          if (!target) return { ok: false, error: `Voucher ${code} not found.` };
+          target.isActive = false;
+          return { ok: true, voucher: target };
+        },
+      };
+
+      // --- UC4 Controller: ReportController (Author: 524H0127) ---
+      const ReportController = {
+        generateReport(reportType, hubId, dateFrom, dateTo) {
+          // Exception E1: Invalid Date Range
+          if (!dateFrom || !dateTo || dateFrom > dateTo) {
+            return { ok: false, error: 'Start date must precede end date.' };
+          }
+
+          const inRangeOrders = AppState.orders.filter((o) => {
+            const orderDate = o.createdAt.slice(0, 10);
+            const matchesDate = orderDate >= dateFrom && orderDate <= dateTo;
+            const matchesHub = hubId === 'ALL' || o.hubId === hubId;
+            return matchesDate && matchesHub;
+          });
+
+          const totalOrders = inRangeOrders.length;
+          const confirmedOrders = inRangeOrders.filter((o) => CONFIRMED_STATES.has(o.currentStatus)).length;
+          const rejectedOrders = inRangeOrders.filter((o) => o.currentStatus === 'Rejected').length;
+          const deliveredOrders = inRangeOrders.filter((o) => o.currentStatus === 'Delivered');
+
+          const netRevenue = deliveredOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+          const decided = confirmedOrders + rejectedOrders;
+          const acceptanceRate = decided > 0 ? Number(((confirmedOrders / decided) * 100).toFixed(1)) : 0.0;
+          const avgDeliveryMins = deliveredOrders.length > 0
+            ? Number((deliveredOrders.reduce((sum, o) => sum + (o.deliveryDurationMins || 0), 0) / deliveredOrders.length).toFixed(1))
+            : 0.0;
+
+          // Aggregate per-hub breakdown (NFR3: strictly aggregate, zero customer PII)
+          const hubsToShow = hubId === 'ALL' ? AppState.hubs : AppState.hubs.filter((h) => h.hubId === hubId);
+          const hubBreakdown = hubsToShow.map((h) => {
+            const hOrders = inRangeOrders.filter((o) => o.hubId === h.hubId);
+            const hConfirmed = hOrders.filter((o) => CONFIRMED_STATES.has(o.currentStatus)).length;
+            const hRejected = hOrders.filter((o) => o.currentStatus === 'Rejected').length;
+            const hDelivered = hOrders.filter((o) => o.currentStatus === 'Delivered');
+            const hRevenue = hDelivered.reduce((s, o) => s + o.totalAmount, 0);
+            const hAvgMins = hDelivered.length > 0
+              ? Number((hDelivered.reduce((s, o) => s + (o.deliveryDurationMins || 0), 0) / hDelivered.length).toFixed(1))
+              : 0.0;
+            return {
+              hubId: h.hubId,
+              hubName: h.hubName,
+              totalOrders: hOrders.length,
+              confirmedOrders: hConfirmed,
+              rejectedOrders: hRejected,
+              netRevenue: hRevenue,
+              avgDeliveryMins: hAvgMins,
+            };
+          });
+
+          const seq = String(AppState.snapshotCounter++).padStart(2, '0');
+          const stamp = formatNowTimestamp();
+          const compactDate = stamp.slice(0, 10).replace(/-/g, '');
+          const snapshot = {
+            reportId: `RPT-${compactDate}-${seq}`,
+            reportType,
+            hubId,
+            dateFrom,
+            dateTo,
+            totalOrders,
+            confirmedOrders,
+            rejectedOrders,
+            acceptanceRate,
+            netRevenue,
+            avgDeliveryMins,
+            generatedAt: stamp,
+          };
+
+          AppState.reportSnapshots.unshift(snapshot);
+          return {
+            ok: true,
+            snapshot,
+            hubBreakdown,
+            isEmptyPeriod: totalOrders === 0,
+          };
+        },
+      };
+
+      /* ====================================================================
+       * 4. VIEW RENDERERS (UC1 - UC4)
+       * ==================================================================== */
+
+      // --- Render UC1: Track an Order ---
+      function renderUC1(orderIdInput) {
+        const inputEl = document.getElementById('uc1-order-id');
+        const targetId = orderIdInput !== undefined ? orderIdInput : inputEl.value;
+        inputEl.value = targetId;
+
+        const container = document.getElementById('uc1-result-container');
+        const res = OrderTrackingController.trackOrder(targetId);
+
+        if (!res.ok) {
+          container.innerHTML = `
+            <div class="rounded-xl bg-red-50 border border-red-200 p-5 flex items-start gap-3.5 shadow-sm">
+              <div class="w-10 h-10 rounded-lg bg-brandRed/10 text-brandRed flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-brandRed">Exception E1: Order Not Found</h3>
+                <p class="text-sm text-red-700 mt-1">${escapeHtml(res.error)}</p>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const { order, hub } = res;
+        const isRejected = order.currentStatus === 'Rejected';
+        const currentStepIndex = ORDER_STEPS.indexOf(order.currentStatus);
+
+        let statusSectionHtml = '';
+        if (isRejected) {
+          const rejectEntry = [...order.history].reverse().find((h) => h.status === 'Rejected');
+          const reasonText = rejectEntry ? rejectEntry.remarks : 'Rejected by hub kitchen.';
+          statusSectionHtml = `
+            <div class="bg-red-50 rounded-xl border border-red-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-brandRed text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-brandRed">Order Rejected</h3>
+                    <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-brandRed text-white">Terminal State</span>
+                  </div>
+                  <p class="text-sm text-red-800 mt-1"><span class="font-semibold">Rejection Reason:</span> ${escapeHtml(reasonText)}</p>
+                </div>
+              </div>
+              <div class="text-xs text-red-700/80 sm:text-right">
+                Logged by <span class="font-semibold">${escapeHtml(rejectEntry ? rejectEntry.changedBy : 'Kitchen Staff')}</span><br/>
+                ${escapeHtml(rejectEntry ? rejectEntry.changedAt : '')}
+              </div>
+            </div>
+          `;
+        } else {
+          const stepsHtml = ORDER_STEPS.map((step, idx) => {
+            const isCompleted = idx < currentStepIndex;
+            const isCurrent = idx === currentStepIndex;
+            const circleCls = isCompleted
+              ? 'bg-brandGreen text-white border-brandGreen'
+              : isCurrent
+              ? 'bg-action text-white border-action ring-4 ring-blue-100'
+              : 'bg-white text-slate-400 border-slate-300';
+            const labelCls = isCompleted
+              ? 'text-brandGreen font-semibold'
+              : isCurrent
+              ? 'text-action font-bold'
+              : 'text-slate-400 font-medium';
+            const lineCls = idx < currentStepIndex ? 'bg-brandGreen' : 'bg-slate-200';
+
+            const iconInner = isCompleted || (isCurrent && step === 'Delivered')
+              ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+              : `<span class="text-xs font-bold">${idx + 1}</span>`;
+
+            return `
+              <div class="flex-1 flex flex-col items-center relative min-w-[92px]">
+                ${idx < ORDER_STEPS.length - 1 ? `<div class="hidden sm:block absolute top-4 left-1/2 w-full h-0.5 ${lineCls}"></div>` : ''}
+                <div class="relative z-10 w-8 h-8 rounded-full border-2 flex items-center justify-center transition ${circleCls}">
+                  ${iconInner}
+                </div>
+                <span class="mt-2 text-[11px] sm:text-xs text-center leading-tight px-1 ${labelCls}">${escapeHtml(step)}</span>
+              </div>
+            `;
+          }).join('');
+
+          statusSectionHtml = `
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Live Fulfilment Progress</h3>
+                  <p class="text-xs text-slate-500">Order <span class="font-semibold text-slate-700">${escapeHtml(order.orderId)}</span> &bull; Created ${escapeHtml(order.createdAt)}</p>
+                </div>
+                ${getStatusBadgeHtml(order.currentStatus)}
+              </div>
+              <div class="flex items-start justify-between gap-2 overflow-x-auto pb-2">
+                ${stepsHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        const itemsRowsHtml = order.items.map((item) => `
+          <div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 last:border-b-0">
+            <div>
+              <p class="text-sm font-semibold text-slate-800">${item.quantity}x ${escapeHtml(item.dishName)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(item.brandName)} &bull; ${formatVND(item.unitPrice)} each</p>
+            </div>
+            <span class="text-sm font-semibold text-slate-800 whitespace-nowrap">${formatVND(item.quantity * item.unitPrice)}</span>
+          </div>
+        `).join('');
+
+        const historyRowsHtml = order.history.map((h) => `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="px-4 py-3 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(h.changedAt)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${getStatusBadgeHtml(h.status)}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(h.changedBy)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(h.remarks)}</td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          ${statusSectionHtml}
+
+          <!-- Two-Column Grid: Order Summary & Status History -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Card: Order Summary -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Order Summary</h3>
+                <span class="text-xs font-mono font-bold text-action bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">${escapeHtml(order.orderId)}</span>
+              </div>
+
+              <div class="p-5 space-y-4 flex-1">
+                <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-3.5 rounded-lg border border-slate-200/70">
+                  <div>
+                    <span class="text-slate-500 block">Assigned Hub</span>
+                    <span class="font-semibold text-slate-800">${escapeHtml(hub ? hub.hubName : order.hubId)}</span>
+                    <span class="text-slate-400 block">(${escapeHtml(order.hubId)})</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-500 block">Customer &amp; Payment</span>
+                    <span class="font-semibold text-slate-800">${escapeHtml(order.customerName)}</span>
+                    <span class="text-slate-500 block">Method: <strong class="text-slate-700">${escapeHtml(order.paymentMethod)}</strong></span>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Itemized Dishes</h4>
+                  <div class="divide-y divide-slate-100">
+                    ${itemsRowsHtml}
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 space-y-2 text-sm">
+                  <div class="flex justify-between text-slate-600">
+                    <span>Subtotal</span>
+                    <span class="font-medium">${formatVND(order.subtotalAmount)}</span>
+                  </div>
+                  ${order.voucherCode ? `
+                    <div class="flex justify-between text-brandGreen">
+                      <span class="flex items-center gap-1.5">
+                        Voucher Applied
+                        <span class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-emerald-50 border border-emerald-200">${escapeHtml(order.voucherCode)}</span>
+                      </span>
+                      <span class="font-semibold">-${formatVND(order.discountAmount)}</span>
+                    </div>
+                  ` : ''}
+                  <div class="flex justify-between text-slate-600">
+                    <span>Delivery Fee</span>
+                    <span class="font-medium">${formatVND(order.deliveryFee)}</span>
+                  </div>
+                  <div class="flex justify-between items-center pt-2.5 border-t border-slate-200 text-base font-bold text-navy">
+                    <span>Total Amount</span>
+                    <span class="text-lg">${formatVND(order.totalAmount)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Card: Chronological Status History -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Chronological Status History</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Audit trail persisted in <code class="bg-slate-200/70 px-1 rounded">order_status_history</code></p>
+                </div>
+                <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-full border border-slate-200">
+                  ${order.history.length} Log${order.history.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+
+              <div class="overflow-x-auto flex-1">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3 text-left">Timestamp</th>
+                      <th class="px-4 py-3 text-left">Status</th>
+                      <th class="px-4 py-3 text-left">Changed By</th>
+                      <th class="px-4 py-3 text-left">Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 bg-white">
+                    ${historyRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- Render UC2: Kitchen Incoming Orders ---
+      function renderUC2() {
+        const selectEl = document.getElementById('uc2-hub-select');
+        const currentHubId = AppState.selectedHubId || AppState.hubs[0].hubId;
+
+        selectEl.innerHTML = AppState.hubs.map((h) => `
+          <option value="${escapeHtml(h.hubId)}" ${h.hubId === currentHubId ? 'selected' : ''}>
+            ${escapeHtml(h.hubId)} — ${escapeHtml(h.hubName)} (${h.activeOrderCount}/${h.maxCapacity} ${escapeHtml(h.status)})
+          </option>
+        `).join('');
+
+        const { hub, pendingOrders } = KitchenOrderController.getPendingOrders(currentHubId);
+        const pct = Math.min(100, Math.round((hub.activeOrderCount / hub.maxCapacity) * 100));
+
+        // Color-coded capacity styling (<80% green, 80-99% amber, 100% red Busy)
+        let barColor = 'bg-brandGreen';
+        let boxStyle = 'bg-emerald-50/60 border-emerald-200';
+        let badgeStyle = 'bg-emerald-100 text-brandGreen border-emerald-300';
+        if (pct >= 100) {
+          barColor = 'bg-brandRed';
+          boxStyle = 'bg-red-50/70 border-red-200';
+          badgeStyle = 'bg-red-100 text-brandRed border-red-300';
+        } else if (pct >= 80) {
+          barColor = 'bg-brandAmber';
+          boxStyle = 'bg-amber-50/70 border-amber-200';
+          badgeStyle = 'bg-amber-100 text-brandAmber border-amber-300';
+        }
+
+        const capBanner = document.getElementById('uc2-capacity-banner');
+        capBanner.className = `rounded-xl border p-4 transition ${boxStyle}`;
+        capBanner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-navy">${escapeHtml(hub.hubName)} (${escapeHtml(hub.district)})</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeStyle}">${escapeHtml(hub.status)}</span>
+            </div>
+            <span class="text-sm font-bold text-slate-800">
+              ${hub.activeOrderCount} / ${hub.maxCapacity} Active Orders (${pct}%)
+            </span>
+          </div>
+          <div class="w-full h-3 bg-white/90 rounded-full overflow-hidden border border-slate-200/80">
+            <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+          ${pct >= 100 ? `
+            <p class="text-xs font-semibold text-brandRed mt-2 flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Hub has reached 100% capacity (Busy). Clicking Confirm will trigger Exception E2; reject or wait for deliveries to complete.
+            </p>
+          ` : ''}
+        `;
+
+        document.getElementById('uc2-queue-count-badge').textContent = `${pendingOrders.length} Pending`;
+
+        const tbody = document.getElementById('uc2-orders-tbody');
+        if (pendingOrders.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-5 py-12 text-center">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">No pending ('Placed') orders in ${escapeHtml(hub.hubId)}.</p>
+                <p class="text-xs text-slate-500 mt-1">Switch to another hub or check updated statuses in Track Order (UC1).</p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = pendingOrders.map((o) => {
+          const itemsList = o.items
+            .map((it) => `<div class="text-xs text-slate-700"><span class="font-semibold">${it.quantity}x ${escapeHtml(it.dishName)}</span> <span class="text-slate-400">(${escapeHtml(it.brandName)})</span></div>`)
+            .join('');
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span class="font-mono font-bold text-navy">${escapeHtml(o.orderId)}</span>
+                <div class="text-xs text-slate-500">${escapeHtml(o.customerName)}</div>
+              </td>
+              <td class="px-5 py-4 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(o.createdAt)}</td>
+              <td class="px-5 py-4 space-y-0.5">${itemsList}</td>
+              <td class="px-5 py-4 text-right font-semibold text-slate-800 whitespace-nowrap">${formatVND(o.totalAmount)}</td>
+              <td class="px-5 py-4 text-center whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold ${o.paymentMethod === 'Online' ? 'bg-blue-50 text-action' : 'bg-slate-100 text-slate-700'}">
+                  ${escapeHtml(o.paymentMethod)}
+                </span>
+              </td>
+              <td class="px-5 py-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-action="confirm"
+                    data-order-id="${escapeHtml(o.orderId)}"
+                    class="px-3.5 py-2 rounded-lg bg-brandGreen hover:bg-brandGreen-hover text-white text-xs font-semibold shadow-xs transition"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    type="button"
+                    data-action="reject"
+                    data-order-id="${escapeHtml(o.orderId)}"
+                    class="px-3.5 py-2 rounded-lg bg-brandRed hover:bg-brandRed-hover text-white text-xs font-semibold shadow-xs transition"
+                  >
+                    Reject
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function showUC2Alert(message) {
+        const alertArea = document.getElementById('uc2-alert-area');
+        alertArea.className = 'rounded-xl bg-red-50 border border-red-200 px-5 py-4 flex items-start justify-between gap-3 shadow-xs';
+        alertArea.innerHTML = `
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-brandRed shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <h4 class="text-sm font-bold text-brandRed">Exception E2: Hub Capacity Limit Reached</h4>
+              <p class="text-sm text-red-700 mt-0.5">${escapeHtml(message)}</p>
+            </div>
+          </div>
+          <button type="button" id="uc2-dismiss-alert" class="text-red-400 hover:text-brandRed p-1 rounded" aria-label="Dismiss alert">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        `;
+        document.getElementById('uc2-dismiss-alert').addEventListener('click', () => {
+          alertArea.className = 'hidden';
+          alertArea.innerHTML = '';
+        });
+      }
+
+      function clearUC2Alert() {
+        const alertArea = document.getElementById('uc2-alert-area');
+        alertArea.className = 'hidden';
+        alertArea.innerHTML = '';
+      }
+
+      // --- Render UC3: Manage Vouchers ---
+      function renderUC3() {
+        const query = (document.getElementById('uc3-search-input').value || '').trim().toUpperCase();
+        const filtered = AppState.vouchers.filter((v) => !query || v.voucherCode.includes(query));
+
+        document.getElementById('uc3-count-label').textContent = `${filtered.length} voucher${filtered.length !== 1 ? 's' : ''} shown`;
+
+        const tbody = document.getElementById('uc3-vouchers-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-5 py-10 text-center text-sm text-slate-500">
+                No vouchers match "${escapeHtml(query)}". Click <strong>+ New Voucher</strong> to create one.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((v) => {
+          const formattedVal = v.discountType === 'PERCENT' ? `${v.discountValue}%` : formatVND(v.discountValue);
+          const statusPill = v.isActive
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-brandGreen border border-emerald-200">Active</span>'
+            : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">Archived</span>';
+
+          const actionsHtml = v.isActive
+            ? `
+              <div class="inline-flex items-center gap-2">
+                <button type="button" data-v-action="edit" data-v-code="${escapeHtml(v.voucherCode)}" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-action text-xs font-semibold border border-blue-200 transition">Edit</button>
+                <button type="button" data-v-action="deactivate" data-v-code="${escapeHtml(v.voucherCode)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-brandRed text-xs font-semibold border border-red-200 transition">Deactivate</button>
+              </div>
+            `
+            : '<span class="text-xs font-medium text-slate-400 italic">Archived</span>';
+
+          return `
+            <tr class="hover:bg-slate-50/70 transition ${v.isActive ? '' : 'bg-slate-50/40'}">
+              <td class="px-5 py-3.5 font-mono font-bold text-navy whitespace-nowrap">${escapeHtml(v.voucherCode)}</td>
+              <td class="px-5 py-3.5 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(v.discountType)}</span>
+              </td>
+              <td class="px-5 py-3.5 text-right font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(formattedVal)}</td>
+              <td class="px-5 py-3.5 text-right text-slate-600 whitespace-nowrap">${formatVND(v.minOrderAmount)}</td>
+              <td class="px-5 py-3.5 text-center font-mono text-xs text-slate-700 whitespace-nowrap">${v.usedCount} / ${v.usageLimit}</td>
+              <td class="px-5 py-3.5 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(v.validFrom)} &rarr; ${escapeHtml(v.validTo)}</td>
+              <td class="px-5 py-3.5 text-center whitespace-nowrap">${statusPill}</td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap">${actionsHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // --- Render UC4: Management Reports ---
+      function populateUC4HubDropdown() {
+        const selectEl = document.getElementById('uc4-hub-filter');
+        const prev = selectEl.value || 'ALL';
+        selectEl.innerHTML = `
+          <option value="ALL" ${prev === 'ALL' ? 'selected' : ''}>ALL Hubs (Consolidated)</option>
+          ${AppState.hubs.map((h) => `<option value="${escapeHtml(h.hubId)}" ${prev === h.hubId ? 'selected' : ''}>${escapeHtml(h.hubId)} — ${escapeHtml(h.hubName)}</option>`).join('')}
+        `;
+      }
+
+      function renderUC4Report(res) {
+        const alertArea = document.getElementById('uc4-alert-area');
+
+        if (!res.ok) {
+          alertArea.className = 'rounded-xl bg-red-50 border border-red-200 px-5 py-4 flex items-start gap-3 shadow-xs';
+          alertArea.innerHTML = `
+            <svg class="w-5 h-5 text-brandRed shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <h4 class="text-sm font-bold text-brandRed">Exception E1: Invalid Date Range</h4>
+              <p class="text-sm text-red-700 mt-0.5">${escapeHtml(res.error)}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (res.isEmptyPeriod) {
+          alertArea.className = 'rounded-xl bg-blue-50 border border-blue-200 px-5 py-4 flex items-start gap-3 shadow-xs';
+          alertArea.innerHTML = `
+            <svg class="w-5 h-5 text-action shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <h4 class="text-sm font-bold text-action">Exception E2: Empty Reporting Period</h4>
+              <p class="text-sm text-blue-800 mt-0.5">No order records found for the selected period.</p>
+            </div>
+          `;
+        } else {
+          alertArea.className = 'hidden';
+          alertArea.innerHTML = '';
+        }
+
+        const s = res.snapshot;
+        const kpiCards = [
+          {
+            label: 'Total Orders',
+            value: String(s.totalOrders),
+            sub: `${s.confirmedOrders} Confirmed • ${s.rejectedOrders} Rejected`,
+            accent: s.reportType === 'HUB_WORKLOAD' ? 'ring-2 ring-action/30 border-action/40' : 'border-slate-200',
+            iconBg: 'bg-blue-50 text-action',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />',
+          },
+          {
+            label: 'Net Revenue (Delivered)',
+            value: formatVND(s.netRevenue),
+            sub: 'After applied voucher discounts',
+            accent: s.reportType === 'SALES' ? 'ring-2 ring-brandGreen/30 border-brandGreen/40' : 'border-slate-200',
+            iconBg: 'bg-emerald-50 text-brandGreen',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
+          },
+          {
+            label: 'Acceptance Rate',
+            value: `${s.acceptanceRate.toFixed(1)}%`,
+            sub: 'Confirmed / (Confirmed + Rejected)',
+            accent: s.reportType === 'HUB_WORKLOAD' ? 'ring-2 ring-action/30 border-action/40' : 'border-slate-200',
+            iconBg: 'bg-indigo-50 text-indigo-700',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />',
+          },
+          {
+            label: 'Avg Delivery Time',
+            value: `${s.avgDeliveryMins.toFixed(1)} mins`,
+            sub: 'Across Delivered orders in range',
+            accent: s.reportType === 'DELIVERY_PERFORMANCE' ? 'ring-2 ring-brandAmber/30 border-brandAmber/40' : 'border-slate-200',
+            iconBg: 'bg-amber-50 text-brandAmber',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />',
+          },
+        ];
+
+        document.getElementById('uc4-kpi-grid').innerHTML = kpiCards.map((c) => `
+          <div class="bg-white rounded-xl border ${c.accent} shadow-sm p-5 flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(c.label)}</p>
+              <p class="text-2xl font-extrabold text-navy mt-1.5 tracking-tight">${escapeHtml(c.value)}</p>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(c.sub)}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${c.icon}</svg>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('uc4-breakdown-subtitle').textContent =
+          `Snapshot ${s.reportId} • Type: ${s.reportType} • Hub: ${s.hubId} • Period: ${s.dateFrom} to ${s.dateTo}`;
+
+        document.getElementById('uc4-breakdown-tbody').innerHTML = res.hubBreakdown.map((row) => `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="px-5 py-3.5 font-mono font-bold text-navy whitespace-nowrap">${escapeHtml(row.hubId)}</td>
+            <td class="px-5 py-3.5 font-medium text-slate-800">${escapeHtml(row.hubName)}</td>
+            <td class="px-5 py-3.5 text-right font-semibold text-slate-800">${row.totalOrders}</td>
+            <td class="px-5 py-3.5 text-right font-semibold text-brandGreen">${row.confirmedOrders}</td>
+            <td class="px-5 py-3.5 text-right font-semibold text-brandRed">${row.rejectedOrders}</td>
+            <td class="px-5 py-3.5 text-right font-bold text-navy whitespace-nowrap">${formatVND(row.netRevenue)}</td>
+            <td class="px-5 py-3.5 text-right font-mono text-slate-700 whitespace-nowrap">${row.avgDeliveryMins.toFixed(1)}</td>
+          </tr>
+        `).join('');
+
+        renderUC4SnapshotsTable();
+      }
+
+      function renderUC4SnapshotsTable() {
+        const list = AppState.reportSnapshots;
+        document.getElementById('uc4-snapshots-count').textContent = `${list.length} Snapshot${list.length !== 1 ? 's' : ''}`;
+        const tbody = document.getElementById('uc4-snapshots-tbody');
+
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="px-5 py-8 text-center text-sm text-slate-500">
+                No snapshots persisted yet. Click <strong>Generate Report</strong> above.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = list.map((snap) => `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="px-5 py-3 font-mono font-bold text-action whitespace-nowrap">${escapeHtml(snap.reportId)}</td>
+            <td class="px-5 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(snap.reportType)}</span>
+            </td>
+            <td class="px-5 py-3 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(snap.hubId)}</td>
+            <td class="px-5 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(snap.dateFrom)} &rarr; ${escapeHtml(snap.dateTo)}</td>
+            <td class="px-5 py-3 text-right font-semibold text-navy whitespace-nowrap">${formatVND(snap.netRevenue)}</td>
+            <td class="px-5 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(snap.generatedAt)}</td>
+          </tr>
+        `).join('');
+      }
+
+      /* ====================================================================
+       * 5. MODAL HELPERS (UC2 Reject Modal & UC3 Voucher Modal)
+       * ==================================================================== */
+      function openRejectModal(orderId) {
+        document.getElementById('reject-order-id-hidden').value = orderId;
+        document.getElementById('reject-modal-order-id').textContent = orderId;
+        document.getElementById('reject-reason-select').value = 'Ingredient Out of Stock';
+        document.getElementById('reject-remarks-input').value = '';
+        const modal = document.getElementById('modal-reject');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeRejectModal() {
+        const modal = document.getElementById('modal-reject');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function showVoucherModalError(msg) {
+        const box = document.getElementById('voucher-modal-error');
+        document.getElementById('voucher-modal-error-text').textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function clearVoucherModalError() {
+        document.getElementById('voucher-modal-error').classList.add('hidden');
+      }
+
+      function openVoucherModal(mode, voucherObj = null) {
+        clearVoucherModalError();
+        document.getElementById('voucher-mode').value = mode;
+        const codeInput = document.getElementById('v-code');
+
+        if (mode === 'edit' && voucherObj) {
+          document.getElementById('modal-voucher-title').textContent = `Edit Voucher: ${voucherObj.voucherCode}`;
+          codeInput.value = voucherObj.voucherCode;
+          codeInput.disabled = true;
+          document.getElementById('v-type').value = voucherObj.discountType;
+          document.getElementById('v-value').value = voucherObj.discountValue;
+          document.getElementById('v-min-order').value = voucherObj.minOrderAmount;
+          document.getElementById('v-limit').value = voucherObj.usageLimit;
+          document.getElementById('v-valid-from').value = voucherObj.validFrom;
+          document.getElementById('v-valid-to').value = voucherObj.validTo;
+        } else {
+          document.getElementById('modal-voucher-title').textContent = 'Create New Promotional Voucher';
+          codeInput.value = '';
+          codeInput.disabled = false;
+          document.getElementById('v-type').value = 'FIXED';
+          document.getElementById('v-value').value = '';
+          document.getElementById('v-min-order').value = '150000';
+          document.getElementById('v-limit').value = '100';
+          document.getElementById('v-valid-from').value = '2026-11-01';
+          document.getElementById('v-valid-to').value = '2026-12-31';
+        }
+
+        const modal = document.getElementById('modal-voucher');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (mode === 'create') codeInput.focus();
+      }
+
+      function closeVoucherModal() {
+        const modal = document.getElementById('modal-voucher');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      /* ====================================================================
+       * 6. TAB NAVIGATION & STATE RESET
+       * ==================================================================== */
+      function switchTab(tabKey) {
+        AppState.activeTab = tabKey;
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.add('hidden');
+        });
+        document.getElementById(`panel-${tabKey}`).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isActive = btn.dataset.tab === tabKey;
+          if (isActive) {
+            btn.className = 'nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-action text-white shadow-sm';
+          } else {
+            btn.className = 'nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-200 hover:bg-white/10 hover:text-white';
+          }
+        });
+
+        // Re-render active tab from shared live state so cross-tab updates appear immediately
+        if (tabKey === 'uc1') {
+          renderUC1();
+        } else if (tabKey === 'uc2') {
+          renderUC2();
+        } else if (tabKey === 'uc3') {
+          renderUC3();
+        } else if (tabKey === 'uc4') {
+          populateUC4HubDropdown();
+          if (!AppState.uc4Initialized) {
+            AppState.uc4Initialized = true;
+            const res = ReportController.generateReport('SALES', 'ALL', '2026-11-01', '2026-11-30');
+            renderUC4Report(res);
+          } else {
+            renderUC4SnapshotsTable();
+          }
+        }
+      }
+
+      function resetDemoData(notify = false) {
+        AppState.hubs = deepClone(INITIAL_SEED_DATA.hubs);
+        AppState.vouchers = deepClone(INITIAL_SEED_DATA.vouchers);
+        AppState.orders = deepClone(INITIAL_SEED_DATA.orders);
+        AppState.reportSnapshots = [];
+        AppState.snapshotCounter = 1;
+        AppState.uc4Initialized = false;
+        AppState.selectedHubId = 'HUB-Q1';
+
+        document.getElementById('uc1-order-id').value = 'SB-882391';
+        document.getElementById('uc2-staff-name').value = 'Chef_An';
+        document.getElementById('uc3-search-input').value = '';
+        document.getElementById('uc4-report-type').value = 'SALES';
+        document.getElementById('uc4-date-from').value = '2026-11-01';
+        document.getElementById('uc4-date-to').value = '2026-11-30';
+        clearUC2Alert();
+
+        updateGlobalPendingBadge();
+        populateUC4HubDropdown();
+        switchTab(AppState.activeTab);
+
+        if (notify) {
+          showToast('Demo data restored to initial seed state.', 'info');
+        }
+      }
+
+      /* ====================================================================
+       * 7. EVENT LISTENERS WIRING
+       * ==================================================================== */
+      function bindEvents() {
+        // Navigation Tabs
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Reset Demo Data
+        document.getElementById('btn-reset-demo').addEventListener('click', () => {
+          resetDemoData(true);
+        });
+
+        // UC1: Search Form & Quick-Test Chips
+        document.getElementById('uc1-search-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          renderUC1();
+        });
+
+        document.querySelectorAll('.uc1-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            renderUC1(chip.dataset.quickOrder);
+          });
+        });
+
+        // UC2: Hub Selector, Refresh, Confirm/Reject Buttons
+        document.getElementById('uc2-hub-select').addEventListener('change', (e) => {
+          AppState.selectedHubId = e.target.value;
+          clearUC2Alert();
+          renderUC2();
+        });
+
+        document.getElementById('uc2-refresh-btn').addEventListener('click', () => {
+          clearUC2Alert();
+          renderUC2();
+          showToast(`Queue refreshed for ${AppState.selectedHubId}.`, 'info');
+        });
+
+        document.getElementById('uc2-orders-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const orderId = btn.dataset.orderId;
+          const staffName = document.getElementById('uc2-staff-name').value;
+
+          if (action === 'confirm') {
+            clearUC2Alert();
+            const res = KitchenOrderController.confirmOrder(orderId, staffName);
+            if (!res.ok) {
+              showUC2Alert(res.error);
+              showToast(res.error, 'error');
+              return;
+            }
+            updateGlobalPendingBadge();
+            renderUC2();
+            showToast(`Order ${orderId} confirmed! ${res.hub.hubId} load is now ${res.hub.activeOrderCount}/${res.hub.maxCapacity}.`, 'success');
+          } else if (action === 'reject') {
+            openRejectModal(orderId);
+          }
+        });
+
+        // UC2 Reject Modal Events
+        document.getElementById('btn-close-reject-modal').addEventListener('click', closeRejectModal);
+        document.getElementById('btn-cancel-reject').addEventListener('click', closeRejectModal);
+        document.getElementById('modal-reject').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-reject') closeRejectModal();
+        });
+
+        document.getElementById('uc2-reject-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const orderId = document.getElementById('reject-order-id-hidden').value;
+          const reason = document.getElementById('reject-reason-select').value;
+          const remarks = document.getElementById('reject-remarks-input').value;
+          const staffName = document.getElementById('uc2-staff-name').value;
+
+          const res = KitchenOrderController.rejectOrder(orderId, reason, remarks, staffName);
+          if (!res.ok) {
+            showToast(res.error, 'error');
+            return;
+          }
+          closeRejectModal();
+          clearUC2Alert();
+          updateGlobalPendingBadge();
+          renderUC2();
+          showToast(`Order ${orderId} rejected (${reason}).`, 'info');
+        });
+
+        // UC3: Search, New Voucher, Table Actions, Voucher Modal
+        document.getElementById('uc3-search-input').addEventListener('input', renderUC3);
+
+        document.getElementById('uc3-new-voucher-btn').addEventListener('click', () => {
+          openVoucherModal('create');
+        });
+
+        document.getElementById('uc3-vouchers-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-v-action]');
+          if (!btn) return;
+          const action = btn.dataset.vAction;
+          const code = btn.dataset.vCode;
+
+          if (action === 'edit') {
+            const voucher = AppState.vouchers.find((v) => v.voucherCode === code);
+            if (voucher) openVoucherModal('edit', voucher);
+          } else if (action === 'deactivate') {
+            const res = VoucherController.archiveVoucher(code);
+            if (res.ok) {
+              renderUC3();
+              showToast(`Voucher ${code} deactivated and archived.`, 'info');
+            }
+          }
+        });
+
+        document.getElementById('btn-close-voucher-modal').addEventListener('click', closeVoucherModal);
+        document.getElementById('btn-cancel-voucher').addEventListener('click', closeVoucherModal);
+        document.getElementById('modal-voucher').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-voucher') closeVoucherModal();
+        });
+
+        document.getElementById('uc3-voucher-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearVoucherModalError();
+          const mode = document.getElementById('voucher-mode').value;
+          const payload = {
+            voucherCode: document.getElementById('v-code').value,
+            discountType: document.getElementById('v-type').value,
+            discountValue: document.getElementById('v-value').value,
+            minOrderAmount: document.getElementById('v-min-order').value,
+            usageLimit: document.getElementById('v-limit').value,
+            validFrom: document.getElementById('v-valid-from').value,
+            validTo: document.getElementById('v-valid-to').value,
+          };
+
+          const res = mode === 'edit'
+            ? VoucherController.updateVoucher(payload.voucherCode, payload)
+            : VoucherController.createVoucher(payload);
+
+          if (!res.ok) {
+            showVoucherModalError(res.error);
+            return;
+          }
+
+          closeVoucherModal();
+          renderUC3();
+          showToast(
+            mode === 'edit'
+              ? `Voucher ${res.voucher.voucherCode} updated successfully.`
+              : `Voucher ${res.voucher.voucherCode} created and activated!`,
+            'success'
+          );
+        });
+
+        // UC4: Report Filter Form
+        document.getElementById('uc4-filter-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const reportType = document.getElementById('uc4-report-type').value;
+          const hubId = document.getElementById('uc4-hub-filter').value;
+          const dateFrom = document.getElementById('uc4-date-from').value;
+          const dateTo = document.getElementById('uc4-date-to').value;
+
+          const res = ReportController.generateReport(reportType, hubId, dateFrom, dateTo);
+          renderUC4Report(res);
+
+          if (!res.ok) {
+            showToast(res.error, 'error');
+          } else {
+            showToast(`Report ${res.snapshot.reportId} generated and snapshot saved.`, 'success');
+          }
+        });
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeRejectModal();
+            closeVoucherModal();
+          }
+        });
+      }
+
+      // Initialize application on window load
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        resetDemoData(false);
+      });
+    })();
+  </script>
+</body>
+</html>
