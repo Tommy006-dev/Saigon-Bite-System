@@ -1,0 +1,15 @@
+@startuml uc4_ssd
+title UC4 System Sequence Diagram: Produce Management Reports (author: 524H0127)
+actor Manager
+participant ":OFDHSystem" as System
+
+Manager -> System : openReportsDashboard()
+System --> Manager : displayReportFilters(hubs, reportTypes)
+Manager -> System : generateReport(reportType, hubId, dateFrom, dateTo)
+
+alt Valid Date Range
+  System --> Manager : displayReportSummary(reportKPIs, hubBreakdown)
+else Invalid Date Range
+  System --> Manager : displayError('Start date must precede end date')
+end
+@enduml

@@ -1,0 +1,87 @@
+@startuml 08_subsystem_erd
+title SaigonBite Subsystem Entity-Relationship Diagram (ERD) (author: 524H0127)
+hide circle
+skinparam linetype ortho
+
+entity "hubs" as hubs {
+  * **hub_id** : VARCHAR(20) <<PK>>
+  --
+  * hub_name : VARCHAR(100)
+  * district : VARCHAR(50)
+  * max_capacity : INT
+  * active_order_count : INT
+  * status : VARCHAR(20)
+}
+
+entity "vouchers" as vouchers {
+  * **voucher_code** : VARCHAR(30) <<PK>>
+  --
+  * discount_type : VARCHAR(15)
+  * discount_value : DECIMAL(10,2)
+  * min_order_amount : DECIMAL(10,2)
+  * usage_limit : INT
+  * used_count : INT
+  * valid_from : DATE
+  * valid_to : DATE
+  * is_active : BOOLEAN
+}
+
+entity "orders" as orders {
+  * **order_id** : VARCHAR(25) <<PK>>
+  --
+  * hub_id : VARCHAR(20) <<FK>>
+  voucher_code : VARCHAR(30) <<FK>>
+  * customer_name : VARCHAR(100)
+  * customer_phone : VARCHAR(25)
+  * delivery_address : TEXT
+  * subtotal_amount : DECIMAL(10,2)
+  * discount_amount : DECIMAL(10,2)
+  * delivery_fee : DECIMAL(10,2)
+  * total_amount : DECIMAL(10,2)
+  * payment_method : VARCHAR(20)
+  * current_status : VARCHAR(30)
+  delivery_duration_mins : INT
+  * created_at : TIMESTAMP
+}
+
+entity "order_items" as order_items {
+  * **item_id** : INTEGER <<PK>>
+  --
+  * order_id : VARCHAR(25) <<FK>>
+  * dish_name : VARCHAR(120)
+  * brand_name : VARCHAR(100)
+  * quantity : INT
+  * unit_price : DECIMAL(10,2)
+}
+
+entity "order_status_history" as order_status_history {
+  * **history_id** : INTEGER <<PK>>
+  --
+  * order_id : VARCHAR(25) <<FK>>
+  * status : VARCHAR(30)
+  * changed_at : TIMESTAMP
+  * changed_by : VARCHAR(60)
+  remarks : VARCHAR(255)
+}
+
+entity "management_reports" as management_reports {
+  * **report_id** : VARCHAR(30) <<PK>>
+  --
+  hub_id : VARCHAR(20) <<FK>>
+  * report_type : VARCHAR(30)
+  * date_from : DATE
+  * date_to : DATE
+  * total_orders : INT
+  * confirmed_orders : INT
+  * rejected_orders : INT
+  * net_revenue : DECIMAL(12,2)
+  * avg_delivery_mins : DECIMAL(6,2)
+  * generated_at : TIMESTAMP
+}
+
+hubs ||--o{ orders : "fulfills"
+vouchers |o--o{ orders : "applied_to"
+orders ||--|{ order_items : "contains"
+orders ||--|{ order_status_history : "logs"
+hubs |o--o{ management_reports : "summarizes"
+@enduml

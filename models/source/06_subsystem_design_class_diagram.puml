@@ -1,0 +1,92 @@
+@startuml 06_subsystem_design_class_diagram
+title Complete SaigonBite Subsystem Design Class Diagram (author: 524H0127)
+skinparam classAttributeIconSize 0
+
+package "Presentation Layer (Views)" {
+  class OrderTrackingView <<boundary>>
+  class KitchenOrderView <<boundary>>
+  class VoucherAdminView <<boundary>>
+  class ManagementReportView <<boundary>>
+}
+
+package "Application Layer (Controllers)" {
+  class OrderTrackingController <<control>>
+  class KitchenOrderController <<control>>
+  class VoucherController <<control>>
+  class ReportController <<control>>
+}
+
+package "Domain Layer (Entities)" {
+  class Hub <<entity>> {
+    - hubId: str
+    - maxCapacity: int
+    - activeOrderCount: int
+    + hasCapacity(): bool
+    + incrementLoad(): void
+  }
+  class Order <<entity>> {
+    - orderId: str
+    - totalAmount: float
+    - currentStatus: str
+    + canConfirm(): bool
+    + confirm(): void
+    + reject(reason: str): void
+  }
+  class OrderItem <<entity>> {
+    - itemId: int
+    - dishName: str
+    - quantity: int
+    - unitPrice: float
+    + lineTotal(): float
+  }
+  class OrderStatusHistory <<entity>> {
+    - historyId: int
+    - status: str
+    - changedAt: str
+    + formatLog(): str
+  }
+  class Voucher <<entity>> {
+    - voucherCode: str
+    - discountValue: float
+    - isActive: bool
+    + validateRules(): bool
+    + deactivate(): void
+  }
+  class ManagementReport <<entity>> {
+    - reportId: str
+    - netRevenue: float
+    - avgDeliveryMins: float
+    + computeAcceptanceRate(): float
+  }
+}
+
+package "Data Access Layer (DAOs)" {
+  class OrderDAO <<DataAccess>>
+  class HubDAO <<DataAccess>>
+  class OrderStatusHistoryDAO <<DataAccess>>
+  class VoucherDAO <<DataAccess>>
+  class ReportDAO <<DataAccess>>
+}
+
+OrderTrackingView --> OrderTrackingController
+KitchenOrderView --> KitchenOrderController
+VoucherAdminView --> VoucherController
+ManagementReportView --> ReportController
+
+OrderTrackingController --> OrderDAO
+OrderTrackingController --> HubDAO
+OrderTrackingController --> OrderStatusHistoryDAO
+KitchenOrderController --> OrderDAO
+KitchenOrderController --> HubDAO
+KitchenOrderController --> OrderStatusHistoryDAO
+VoucherController --> VoucherDAO
+ReportController --> ReportDAO
+ReportController --> HubDAO
+
+OrderDAO ..> Order
+OrderDAO ..> OrderItem
+HubDAO ..> Hub
+OrderStatusHistoryDAO ..> OrderStatusHistory
+VoucherDAO ..> Voucher
+ReportDAO ..> ManagementReport
+@enduml

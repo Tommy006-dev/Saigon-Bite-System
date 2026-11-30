@@ -1,0 +1,70 @@
+@startuml uc2_design_class_diagram
+title UC2 Three-Layer Design Class Diagram (author: 524H0129)
+skinparam classAttributeIconSize 0
+
+class KitchenOrderView <<boundary>> {
+  - selectedHubId: str
+  + displayIncomingQueue(orders, hub): void
+  + promptDecision(): tuple
+  + showActionResult(msg: str): void
+}
+
+class KitchenOrderController <<control>> {
+  - orderDAO: OrderDAO
+  - hubDAO: HubDAO
+  - historyDAO: OrderStatusHistoryDAO
+  + getPendingOrders(hubId: str): dict
+  + confirmOrder(orderId: str, staffName: str): bool
+  + rejectOrder(orderId: str, reason: str, staffName: str): bool
+}
+
+class Order <<entity>> {
+  - orderId: str
+  - hubId: str
+  - currentStatus: str
+  + canConfirm(): bool
+  + confirm(): void
+  + reject(reason: str): void
+}
+
+class Hub <<entity>> {
+  - hubId: str
+  - maxCapacity: int
+  - activeOrderCount: int
+  - status: str
+  + hasCapacity(): bool
+  + incrementLoad(): void
+}
+
+class OrderStatusHistory <<entity>> {
+  - historyId: int
+  - status: str
+  - changedBy: str
+  - remarks: str
+}
+
+class OrderDAO <<DataAccess>> {
+  - dbPath: str
+  + findPendingByHub(hubId: str): list
+  + updateStatus(orderId: str, newStatus: str): void
+}
+
+class HubDAO <<DataAccess>> {
+  - dbPath: str
+  + findById(hubId: str): Hub
+  + updateActiveCount(hubId: str, newCount: int, newStatus: str): void
+}
+
+class OrderStatusHistoryDAO <<DataAccess>> {
+  - dbPath: str
+  + insertLog(orderId: str, status: str, changedBy: str, remarks: str): int
+}
+
+KitchenOrderView --> KitchenOrderController
+KitchenOrderController --> OrderDAO
+KitchenOrderController --> HubDAO
+KitchenOrderController --> OrderStatusHistoryDAO
+OrderDAO ..> Order
+HubDAO ..> Hub
+OrderStatusHistoryDAO ..> OrderStatusHistory
+@enduml

@@ -1,0 +1,58 @@
+@startuml 03_business_swimlane_activity
+title SaigonBite Business Process Swim-Lane Activity Diagram (author: 524H0129)
+|Customer|
+start
+:1. Select Dishes, Voucher & Pay;
+|OFDH System|
+:2. Authorize Online or Record COD;
+if (Payment OK / COD?) then (No)
+  |Customer|
+  #FCE8E6:Payment Failed Alert;
+  stop
+else (Yes)
+  |OFDH System|
+  :3. Create Order ('Placed') -> Hub;
+endif
+|Kitchen Staff|
+:4. Inspect Stock & Hub Load (UC2);
+if (Stock & Load OK?) then (No)
+  |OFDH System|
+  #FCE8E6:5b. Set 'Rejected' & Log Reason;
+  |Customer|
+  :Receive Rejection Notice;
+  stop
+else (Yes)
+  |OFDH System|
+  #E6F4EA:5a. 'Kitchen Confirmed' & Hub Load +1;
+endif
+|Kitchen Staff|
+:6. Cook, Pack & 'Ready for Pickup';
+|Shipper|
+:7. Pick Up Order at Hub;
+|OFDH System|
+:Set Status = 'Out for Delivery';
+|Shipper|
+:8. Deliver Order & Collect COD Cash;
+if (Delivery Success?) then (No)
+  |OFDH System|
+  #FCE8E6:9b. Set 'Failed' & Log Reason;
+  |Customer|
+  :Receive Failed Notice;
+  stop
+else (Yes)
+  |OFDH System|
+  #E6F4EA:9a. Set 'Delivered' & Hub Load -1;
+endif
+|Customer|
+:Receive Meal & Receipt;
+if (Submit Complaint?) then (Yes)
+  |Office Staff|
+  :10. Review & Decide on Refund;
+  |OFDH System|
+  :Update Refund Case Status;
+  |Customer|
+  :Receive Refund Resolution;
+else (No)
+endif
+stop
+@enduml

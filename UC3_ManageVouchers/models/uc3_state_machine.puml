@@ -1,0 +1,8 @@
+@startuml uc3_state_machine
+title UC3 Voucher Lifecycle State Machine Diagram (author: 524H0127)
+
+[*] --> Active : createVoucher()
+Active --> Active : updateVoucher()
+Active --> Archived : archiveVoucher() / Clock [date > validTo]
+Archived --> [*]
+@enduml

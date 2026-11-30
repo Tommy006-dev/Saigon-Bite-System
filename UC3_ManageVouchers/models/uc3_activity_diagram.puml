@@ -1,0 +1,30 @@
+@startuml uc3_activity_diagram
+title UC3 Activity Diagram: Manage Vouchers (author: 524H0127)
+|Admin|
+start
+:Open Voucher Management Console;
+|OFDH System|
+:Load & Display Voucher List (listAllVouchers);
+|Admin|
+if (Select Action?) then (Create)
+  :Enter Code, Discount,\nMin Order, Limit & Dates;
+  |OFDH System|
+  :Validate Unique Code,\nValue > 0 & Valid Dates;
+  if (Valid & Unique?) then (Yes)
+    #E6F4EA:Save Voucher (isActive=True)\n& Confirm Created;
+  else (No)
+    #FCE8E6:Display Validation Error\n(Duplicate / Invalid Dates);
+  endif
+elseif (Update)
+  |Admin|
+  :Select Voucher & Modify\nDiscount, Limit or Expiry;
+  |OFDH System|
+  #E6F4EA:Validate Rules, Update Record &\nDisplay 'Voucher Updated' Notice;
+else (Archive)
+  |Admin|
+  :Select Active Voucher &\nClick Deactivate / Archive;
+  |OFDH System|
+  #E6F4EA:Set isActive = False (Keep History) &\nDisplay 'Voucher Archived' Notice;
+endif
+stop
+@enduml

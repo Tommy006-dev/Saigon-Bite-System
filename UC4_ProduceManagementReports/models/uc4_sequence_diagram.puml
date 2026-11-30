@@ -1,0 +1,19 @@
+@startuml uc4_sequence_diagram
+title UC4 Three-Layer Sequence Diagram (author: 524H0127)
+actor Manager
+participant "ManagementReportView" as View <<boundary>>
+participant "ReportController" as Ctrl <<control>>
+participant "ReportDAO" as RDAO <<DataAccess>>
+participant "ManagementReport" as Entity <<entity>>
+
+Manager -> View : clickGenerateReport('SALES', 'ALL', from, to)
+View -> Ctrl : generateReport('SALES', 'ALL', from, to)
+Ctrl -> RDAO : aggregateOrderMetrics('ALL', from, to)
+RDAO --> Ctrl : metricsDict
+Ctrl -> RDAO : getHubBreakdown(from, to)
+RDAO --> Ctrl : breakdownList
+Ctrl -> Entity ** : <<create>> fromMetrics(metricsDict)
+Ctrl -> RDAO : saveReportSnapshot(report)
+Ctrl --> View : (report, breakdownList)
+View --> Manager : renderReportDashboard(...)
+@enduml

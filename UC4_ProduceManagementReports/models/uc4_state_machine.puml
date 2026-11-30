@@ -1,0 +1,10 @@
+@startuml uc4_state_machine
+title UC4 ManagementReport State Machine Diagram (author: 524H0127)
+
+[*] --> Generating : generate()
+Generating --> Generated : KPIs saved
+Generated --> Exported : exportView()
+Generated --> Archived : superseded
+Exported --> [*]
+Archived --> [*]
+@enduml

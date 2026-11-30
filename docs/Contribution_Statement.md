@@ -1,0 +1,6 @@
+# Contribution Statement — Team F9 (Appendix 4)
+
+| Student ID & Full Name | Owned Use Cases & Report Sections | Contribution % | Signature |
+| :--- | :--- | :---: | :--- |
+| **524H0127**<br>Nguyen Hoang Phu Thinh | • **UC3: Manage vouchers** (`UC3_ManageVouchers/`) & **UC4: Produce management reports** (`UC4_ProduceManagementReports/`) — Sections 2.2.3, 2.2.4, 3.3, 3.4<br>• Section I (1.1–1.3), Use Case Diagram (2.1.6), Domain Model (2.1.7)<br>• Subsystem Design Class & Package Diagrams (4.1–4.2), Database ERD & SQL (`database/schema_and_seed.sql`, `database/init_db.py` — 4.3.1, 4.3.4)<br>• UC3/UC4 Python Code & Test Cases (4.3.5, 5.1), Executive Summary & Conclusions | **50%** | `[Signed: N.H.P. Thinh]` |
+| **524H0129**<br>Phung Mau Tien | • **UC1: Track an order** (`UC1_TrackAnOrder/`) & **UC2: Confirm or reject an incoming order** (`UC2_ConfirmOrRejectOrder/`) — Sections 2.2.1, 2.2.2, 3.1, 3.2<br>• Section I (1.4–1.7: Business Narrative, Assumption Log, Flowchart, Swim-lane, FR/NFR)<br>• System Narrative, Events Table, Actors & CRUD Verification (2.1.1–2.1.5, 2.3)<br>• Modified Sequence Diagrams (4.3.2), UI Design/Prototype (`views/saigonbite_ofdh.html` — 4.3.3), UC1/UC2 Code, Integration & Demo (4.3.5–5.3) | **50%** | `[Signed: P.M. Tien]` |

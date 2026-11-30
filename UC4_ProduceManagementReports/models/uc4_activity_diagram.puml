@@ -1,0 +1,17 @@
+@startuml uc4_activity_diagram
+title UC4 Activity Diagram: Produce Management Reports (author: 524H0127)
+|Manager|
+start
+:Open Management Reports UI;
+:Select Report Type, Hub &\nDate Range (dateFrom, dateTo);
+|OFDH System|
+if (dateFrom <= dateTo?) then (No)
+  |Manager|
+  #FCE8E6:Display Invalid Date Range\nValidation Alert;
+else (Yes)
+  |OFDH System|
+  #E6F4EA:Aggregate Orders, Revenue &\nDelivery KPIs; Save Snapshot;
+  :Display KPI Cards & Hub Table;
+endif
+stop
+@enduml

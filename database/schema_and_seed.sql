@@ -104,7 +104,8 @@ INSERT INTO vouchers (voucher_code, discount_type, discount_value, min_order_amo
 ('SGBITE20', 'PERCENT', 20.00, 100000.00, 50, 12, '2026-10-01', '2026-12-31', 1),
 ('SUMMER10', 'PERCENT', 10.00,  80000.00, 50, 50, '2026-06-01', '2026-08-31', 0);
 
-INSERT INTO orders (order_id, hub_id, voucher_code, customer_name, customer_phone, delivery_address, subtotal_amount, discount_amount, delivery_fee, total_amount, payment_method, current_status, delivery_duration_mins, created_at) VALUES
+INSERT INTO orders (order_id, hub_id, voucher_code, customer_name, customer_phone, delivery_address, 
+subtotal_amount, discount_amount, delivery_fee, total_amount, payment_method, current_status, delivery_duration_mins, created_at) VALUES
 ('SB-882388', 'HUB-Q1', 'SGBITE20', 'Nguyen Thanh Nam', '0903222111', '12 Hai Ba Trung, D1',    200000, 40000, 15000, 175000, 'Online', 'Delivered', 22,   '2026-11-10 12:15:00'),
 ('SB-882389', 'HUB-Q7', NULL,       'Vo Thi Kim Ngan',  '0918444555', '88 Nguyen Van Linh, D7', 120000,     0, 15000, 135000, 'COD',    'Delivered', 28,   '2026-11-12 18:20:00'),
 ('SB-882390', 'HUB-Q7', NULL,       'David Miller',     '0987666777', '15 Ton Dat Tien, D7',     80000,     0, 15000,  95000, 'Online', 'Rejected',  NULL, '2026-11-14 19:05:00'),

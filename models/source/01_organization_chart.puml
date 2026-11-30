@@ -1,0 +1,20 @@
+@startuml 01_organization_chart
+title SaigonBite Stakeholder & Organization Chart (author: 524H0127)
+skinparam rectangle {
+  RoundCorner 12
+}
+
+rectangle "SaigonBite Executive Board\n(Client Sponsor & Business Owner)" as Board #1E3A5F;text:white
+rectangle "Operations Manager\n(KPI & Hub Reporting - UC4)" as Manager #E8F0FE
+rectangle "System Administrator\n(Voucher & Config - UC3)" as Admin #E8F0FE
+rectangle "Hub Kitchen Manager & Staff\n(Order Intake & Prep - UC2)" as Kitchen #E6F4EA
+rectangle "Delivery Fleet / Shippers\n(Pickup & COD Settlement)" as Shipper #FEF7E0
+rectangle "End Customers\n(Local Customers & Foreign Tourists - UC1)" as Customer #FCE8E6
+
+Board --> Manager
+Board --> Admin
+Manager --> Kitchen : Supervises
+Manager --> Shipper : Monitors SLA
+Kitchen ..> Customer : Prepares Meals
+Shipper ..> Customer : Delivers Orders
+@enduml

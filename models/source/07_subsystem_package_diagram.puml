@@ -1,0 +1,40 @@
+@startuml 07_subsystem_package_diagram
+title SaigonBite Subsystem Layered Package Diagram (author: 524H0127)
+
+package "Presentation Layer (views)" {
+  [OrderTrackingView]
+  [KitchenOrderView]
+  [VoucherAdminView]
+  [ManagementReportView]
+}
+
+package "Application Layer (controllers)" {
+  [OrderTrackingController]
+  [KitchenOrderController]
+  [VoucherController]
+  [ReportController]
+}
+
+package "Domain Layer (domain)" {
+  [Order]
+  [OrderItem]
+  [OrderStatusHistory]
+  [Hub]
+  [Voucher]
+  [ManagementReport]
+}
+
+package "Data Access & Persistence Layer (dao / database)" {
+  [OrderDAO]
+  [HubDAO]
+  [OrderStatusHistoryDAO]
+  [VoucherDAO]
+  [ReportDAO]
+  database "saigonbite.db (SQLite 3)" as DB
+}
+
+"Presentation Layer (views)" ..> "Application Layer (controllers)" : <<import>>
+"Application Layer (controllers)" ..> "Domain Layer (domain)" : <<use>>
+"Application Layer (controllers)" ..> "Data Access & Persistence Layer (dao / database)" : <<access>>
+"Data Access & Persistence Layer (dao / database)" ..> "Domain Layer (domain)" : <<instantiate>>
+@enduml

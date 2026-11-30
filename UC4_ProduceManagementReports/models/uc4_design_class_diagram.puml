@@ -1,0 +1,54 @@
+@startuml uc4_design_class_diagram
+title UC4 Three-Layer Design Class Diagram (author: 524H0127)
+skinparam classAttributeIconSize 0
+
+class ManagementReportView <<boundary>> {
+  - managerUser: str
+  + showFilterForm(hubs: list): dict
+  + renderReportDashboard(report, breakdown): void
+  + showAlert(msg: str): void
+}
+
+class ReportController <<control>> {
+  - reportDAO: ReportDAO
+  - hubDAO: HubDAO
+  + getAvailableHubs(): list
+  + generateReport(reportType, hubId, dateFrom, dateTo): tuple
+}
+
+class ManagementReport <<entity>> {
+  - reportId: str
+  - reportType: str
+  - hubId: str
+  - dateFrom: str
+  - dateTo: str
+  - totalOrders: int
+  - confirmedOrders: int
+  - rejectedOrders: int
+  - netRevenue: float
+  - avgDeliveryMins: float
+  - generatedAt: str
+  + fromMetrics(type, hub, from, to, m): ManagementReport
+  + computeAcceptanceRate(): float
+  + toSummaryDict(): dict
+}
+
+class ReportDAO <<DataAccess>> {
+  - dbPath: str
+  + aggregateOrderMetrics(hubId, dateFrom, dateTo): dict
+  + getHubBreakdown(dateFrom, dateTo): list
+  + saveReportSnapshot(r: ManagementReport): void
+}
+
+class HubDAO <<DataAccess>> {
+  - dbPath: str
+  + findAll(): list
+  + findById(hubId: str): Hub
+}
+
+ManagementReportView --> ReportController
+ReportController ..> ManagementReport
+ReportController --> ReportDAO
+ReportController --> HubDAO
+ReportDAO ..> ManagementReport
+@enduml

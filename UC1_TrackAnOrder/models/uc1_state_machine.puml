@@ -1,0 +1,30 @@
+@startuml uc1_state_machine
+title UC1 Order State Machine Diagram (author: 524H0129)
+
+[*] --> Placed : submitOrder()
+Placed --> KitchenConfirmed : confirmOrder() [load < maxCapacity]
+Placed --> Rejected : rejectOrder(reason)
+Placed --> Cancelled : cancelOrder() [before Preparing]
+
+KitchenConfirmed --> Preparing : startPrep()
+KitchenConfirmed --> Cancelled : cancelOrder() [before Preparing]
+
+Preparing --> ReadyForPickup : packComplete()
+ReadyForPickup --> OutForDelivery : shipperPickup()
+
+OutForDelivery --> Delivered : deliverSuccess()
+OutForDelivery --> Failed : deliverFail(reason)
+
+Rejected --> [*]
+Cancelled --> [*]
+Delivered --> [*]
+Failed --> [*]
+
+note right of Preparing
+  Business Rule Note:
+  * Cancellation allowed only in 'Placed'
+    or 'KitchenConfirmed' (before 'Preparing').
+  * UC1 is read-only and displays any
+    active or terminal state reached.
+end note
+@enduml

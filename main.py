@@ -51,10 +51,16 @@ def to_dict(obj):
 
 
 def locate_index_html() -> pathlib.Path:
-    for candidate in (BASE_DIR / "views" / "index.html", BASE_DIR / "index.html"):
+    for candidate in (
+        BASE_DIR / "views" / "saigonbite_ofdh.html",
+        BASE_DIR / "views" / "index.html",
+        BASE_DIR / "index.html",
+    ):
         if candidate.exists():
             return candidate
-    raise FileNotFoundError("Cannot find 'views/index.html' (or 'index.html' in project root).")
+    raise FileNotFoundError(
+        "Cannot find 'views/saigonbite_ofdh.html' or 'views/index.html'."
+    )
 
 
 def fetch_recent_snapshots(db_path: str, limit: int = 8) -> list:
@@ -109,7 +115,7 @@ class SaigonBiteHTTPHandler(BaseHTTPRequestHandler):
 
         try:
             # Presentation HTML View
-            if path in ("/", "/index.html"):
+            if path in ("/", "/index.html", "/saigonbite_ofdh.html", "/views/saigonbite_ofdh.html"):
                 html_bytes = locate_index_html().read_bytes()
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")

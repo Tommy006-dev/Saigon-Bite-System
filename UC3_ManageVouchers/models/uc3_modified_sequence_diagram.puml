@@ -1,0 +1,39 @@
+@startuml uc3_modified_sequence_diagram
+title Modified Sequence Diagram with Data Access & SQL - UC3: Manage Vouchers (author: 524H0127)
+actor Admin
+participant "VoucherAdminView" as View <<boundary>>
+participant "VoucherController" as Ctrl <<control>>
+participant "Voucher" as Entity <<entity>>
+participant "VoucherDAO" as DAO <<DataAccess>>
+database "saigonbite.db" as DB
+
+alt Create Voucher
+  Admin -> View : submitCreateVoucher(voucherData)
+  View -> Ctrl : createVoucher(voucherData)
+  Ctrl -> DAO : findByCode('WELCOME50')
+  DAO -> DB : SELECT * FROM vouchers WHERE voucher_code = ?
+  DB --> DAO : NULL (unique)
+  DAO --> Ctrl : None
+  Ctrl -> Entity ** : <<create>> Voucher(voucherData)
+  Ctrl -> Entity : validateRules()
+  Entity --> Ctrl : True
+  Ctrl -> DAO : insert(voucher)
+  DAO -> DB : INSERT INTO vouchers (...) VALUES (...)
+  Ctrl --> View : voucher
+  View --> Admin : showMessage('Voucher WELCOME50 Created')
+else Update Voucher
+  Admin -> View : submitUpdateVoucher('WELCOME50', updates)
+  View -> Ctrl : updateVoucher('WELCOME50', updates)
+  Ctrl -> DAO : update(voucher)
+  DAO -> DB : UPDATE vouchers SET discount_value=?, usage_limit=?, valid_to=? WHERE voucher_code=?
+  Ctrl --> View : True
+  View --> Admin : showMessage('Voucher Updated')
+else Archive / Deactivate Voucher
+  Admin -> View : clickDeactivate('WELCOME50')
+  View -> Ctrl : archiveVoucher('WELCOME50')
+  Ctrl -> DAO : setInactive('WELCOME50')
+  DAO -> DB : UPDATE vouchers SET is_active = 0 WHERE voucher_code = ?
+  Ctrl --> View : True
+  View --> Admin : showMessage('Voucher Archived')
+end
+@enduml

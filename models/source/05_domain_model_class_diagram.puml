@@ -1,0 +1,76 @@
+@startuml 05_domain_model_class_diagram
+title SaigonBite Subsystem Domain Model Class Diagram (author: 524H0127)
+skinparam classAttributeIconSize 0
+
+class Hub {
+  hubId: String
+  hubName: String
+  district: String
+  maxCapacity: int
+  activeOrderCount: int
+  status: String
+}
+
+class Voucher {
+  voucherCode: String
+  discountType: String
+  discountValue: float
+  minOrderAmount: float
+  usageLimit: int
+  usedCount: int
+  validFrom: Date
+  validTo: Date
+  isActive: boolean
+}
+
+class Order {
+  orderId: String
+  customerName: String
+  customerPhone: String
+  deliveryAddress: String
+  subtotalAmount: float
+  discountAmount: float
+  deliveryFee: float
+  totalAmount: float
+  paymentMethod: String
+  currentStatus: String
+  deliveryDurationMins: int
+  createdAt: DateTime
+}
+
+class OrderItem {
+  itemId: int
+  dishName: String
+  brandName: String
+  quantity: int
+  unitPrice: float
+}
+
+class OrderStatusHistory {
+  historyId: int
+  status: String
+  changedAt: DateTime
+  changedBy: String
+  remarks: String
+}
+
+class ManagementReport {
+  reportId: String
+  reportType: String
+  dateFrom: Date
+  dateTo: Date
+  totalOrders: int
+  confirmedOrders: int
+  rejectedOrders: int
+  netRevenue: float
+  avgDeliveryMins: float
+  generatedAt: DateTime
+}
+
+Hub "1" -- "0..*" Order : fulfills >
+Voucher "0..1" -- "0..*" Order : < applied to
+Order "1" *-- "1..*" OrderItem : contains >
+Order "1" *-- "1..*" OrderStatusHistory : logs >
+Hub "0..1" -- "0..*" ManagementReport : summarized in >
+ManagementReport ..> Order : <<aggregates>>
+@enduml

@@ -1,0 +1,54 @@
+@startuml 02_business_process_flowchart
+title SaigonBite End-to-End Business Process Flowchart (author: 524H0129)
+start
+:1. Customer selects Hub, Virtual Brand Dishes,\nDelivery Address & optional Voucher;
+:2. Customer chooses Payment Method\n(Online Payment or COD) & submits Order;
+if (Payment Method = Online?) then (Yes)
+  :2a. Authorize Online Payment\n(Local e-Wallet/Bank or Tourist Card);
+  if (Payment Successful?) then (No)
+    #FCE8E6:Notify Payment Failed\n(Order Not Created);
+    stop
+  else (Yes)
+  endif
+else (No - COD)
+  :2b. Mark Order for Cash on Delivery (COD);
+endif
+:3. System creates Order (Status = 'Placed')\n& routes to assigned Hub Queue;
+note right
+  Concurrent / Asynchronous Processes:
+  * Customer (UC1): Tracks Order status & logs anytime
+  * Admin (UC3): Manages promotional Vouchers
+  * Manager (UC4): Generates Sales, Workload & Delivery KPI Reports
+end note
+:4. Hub Kitchen Staff inspects Order items,\ningredient stock & current Hub capacity (UC2);
+if (Ingredients Available & Hub Load < Max?) then (No)
+  #FCE8E6:5b. Kitchen Staff selects Rejection Reason\n& rejects Order (Status = 'Rejected');
+  :Notify Customer & log Rejection Audit;
+  stop
+else (Yes)
+  #E6F4EA:5a. Kitchen Staff confirms Order\n(Status = 'Kitchen Confirmed', Hub Load + 1);
+endif
+:6. Kitchen Staff prepares & packs Order\n(Status = 'Preparing' -> 'Ready for Pickup');
+:7. Shipper accepts task & picks up Order at Hub\n(Status = 'Out for Delivery');
+if (Delivery Successful?) then (No)
+  #FCE8E6:8b. Shipper reports Delivery Failure\n(Status = 'Failed');
+  :Notify Customer & log Failure Reason;
+  stop
+else (Yes)
+  if (Payment Method = COD?) then (Yes)
+    :8a. Shipper collects COD Cash\n& reconciles with Hub;
+  else (No - Online Paid)
+  endif
+  #E6F4EA:9. Complete Delivery\n(Status = 'Delivered', Hub Load - 1);
+endif
+if (Customer submits Complaint for Wrong or Late Order?) then (Yes)
+  :10. Office Staff reviews Complaint & decides on Refund;
+  if (Refund Approved?) then (Yes)
+    :Issue Customer Refund & close Case;
+  else (No)
+    :Send Rejection Explanation & close Case;
+  endif
+else (No)
+endif
+stop
+@enduml

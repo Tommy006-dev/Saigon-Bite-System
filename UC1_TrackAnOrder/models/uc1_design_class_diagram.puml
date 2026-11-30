@@ -1,0 +1,81 @@
+@startuml uc1_design_class_diagram
+title UC1 Three-Layer Design Class Diagram (author: 524H0129)
+skinparam classAttributeIconSize 0
+
+class OrderTrackingView <<boundary>> {
+  - currentOrderId: str
+  + renderTrackingForm(): void
+  + getOrderIdInput(): str
+  + displayOrderDetails(order, hub, items, history): void
+  + displayError(msg: str): void
+}
+
+class OrderTrackingController <<control>> {
+  - orderDAO: OrderDAO
+  - hubDAO: HubDAO
+  - historyDAO: OrderStatusHistoryDAO
+  + trackOrder(orderId: str): dict
+}
+
+class Order <<entity>> {
+  - orderId: str
+  - hubId: str
+  - customerName: str
+  - totalAmount: float
+  - currentStatus: str
+  + getSummary(): dict
+}
+
+class OrderItem <<entity>> {
+  - itemId: int
+  - dishName: str
+  - quantity: int
+  - unitPrice: float
+  + lineTotal(): float
+}
+
+class Hub <<entity>> {
+  - hubId: str
+  - hubName: str
+  - district: str
+  - status: str
+  + hasCapacity(): bool
+}
+
+class OrderStatusHistory <<entity>> {
+  - historyId: int
+  - status: str
+  - changedAt: str
+  - remarks: str
+  + formatLog(): str
+}
+
+class OrderDAO <<DataAccess>> {
+  - dbPath: str
+  + findById(orderId: str): Order
+  + findItemsByOrderId(orderId: str): list
+}
+
+class HubDAO <<DataAccess>> {
+  - dbPath: str
+  + findById(hubId: str): Hub
+}
+
+class OrderStatusHistoryDAO <<DataAccess>> {
+  - dbPath: str
+  + findByOrderId(orderId: str): list
+}
+
+OrderTrackingView --> OrderTrackingController
+OrderTrackingController ..> Order
+OrderTrackingController ..> OrderItem
+OrderTrackingController ..> Hub
+OrderTrackingController ..> OrderStatusHistory
+OrderTrackingController --> OrderDAO
+OrderTrackingController --> HubDAO
+OrderTrackingController --> OrderStatusHistoryDAO
+OrderDAO ..> Order
+OrderDAO ..> OrderItem
+HubDAO ..> Hub
+OrderStatusHistoryDAO ..> OrderStatusHistory
+@enduml

@@ -754,23 +754,212 @@
       };
 
       /* ====================================================================
-       * 1. HTTP API CLIENT & UTILITIES
+       * 1. HTTP API CLIENT & OFFLINE FALLBACK ENGINE
        * ==================================================================== */
+      function createSeedStore() {
+        return {
+          hubs: [
+            { hub_id: 'HUB-Q1', hub_name: 'SaigonBite District 1 Central', district: 'District 1', max_capacity: 20, active_order_count: 14, status: 'Open' },
+            { hub_id: 'HUB-Q3', hub_name: 'SaigonBite District 3 Express', district: 'District 3', max_capacity: 20, active_order_count: 20, status: 'Busy' },
+            { hub_id: 'HUB-Q7', hub_name: 'SaigonBite Phu My Hung', district: 'District 7', max_capacity: 15, active_order_count: 6, status: 'Open' },
+          ],
+          vouchers: [
+            { voucher_code: 'SGBITE20', discount_type: 'PERCENT', discount_value: 20, min_order_amount: 100000, usage_limit: 50, used_count: 12, valid_from: '2026-10-01', valid_to: '2026-12-31', is_active: true },
+            { voucher_code: 'SUMMER10', discount_type: 'PERCENT', discount_value: 10, min_order_amount: 80000, usage_limit: 50, used_count: 50, valid_from: '2026-06-01', valid_to: '2026-08-31', is_active: false },
+          ],
+          orders: [
+            { order_id: 'SB-882388', hub_id: 'HUB-Q1', voucher_code: 'SGBITE20', customer_name: 'Nguyen Thanh Nam', subtotal_amount: 200000, discount_amount: 40000, delivery_fee: 15000, total_amount: 175000, payment_method: 'Online', current_status: 'Delivered', delivery_duration_mins: 22, created_at: '2026-11-10 12:15:00' },
+            { order_id: 'SB-882389', hub_id: 'HUB-Q7', voucher_code: null, customer_name: 'Vo Thi Kim Ngan', subtotal_amount: 120000, discount_amount: 0, delivery_fee: 15000, total_amount: 135000, payment_method: 'COD', current_status: 'Delivered', delivery_duration_mins: 28, created_at: '2026-11-12 18:20:00' },
+            { order_id: 'SB-882390', hub_id: 'HUB-Q7', voucher_code: null, customer_name: 'David Miller', subtotal_amount: 80000, discount_amount: 0, delivery_fee: 15000, total_amount: 95000, payment_method: 'Online', current_status: 'Rejected', delivery_duration_mins: null, created_at: '2026-11-14 19:05:00' },
+            { order_id: 'SB-882391', hub_id: 'HUB-Q1', voucher_code: 'SGBITE20', customer_name: 'Le Minh Anh', subtotal_amount: 150000, discount_amount: 30000, delivery_fee: 15000, total_amount: 135000, payment_method: 'Online', current_status: 'Placed', delivery_duration_mins: null, created_at: '2026-11-16 11:30:00' },
+            { order_id: 'SB-882392', hub_id: 'HUB-Q1', voucher_code: null, customer_name: 'Tran Quoc Bao', subtotal_amount: 130000, discount_amount: 0, delivery_fee: 10000, total_amount: 140000, payment_method: 'COD', current_status: 'Placed', delivery_duration_mins: null, created_at: '2026-11-16 11:34:00' },
+            { order_id: 'SB-882393', hub_id: 'HUB-Q1', voucher_code: null, customer_name: 'Pham Thu Ha', subtotal_amount: 60000, discount_amount: 0, delivery_fee: 15000, total_amount: 75000, payment_method: 'COD', current_status: 'Placed', delivery_duration_mins: null, created_at: '2026-11-16 11:36:00' },
+            { order_id: 'SB-882394', hub_id: 'HUB-Q3', voucher_code: null, customer_name: 'Hoang Gia Huy', subtotal_amount: 90000, discount_amount: 0, delivery_fee: 15000, total_amount: 105000, payment_method: 'Online', current_status: 'Placed', delivery_duration_mins: null, created_at: '2026-11-16 11:40:00' },
+          ],
+          items: [
+            { item_id: 1, order_id: 'SB-882388', dish_name: 'Cơm Tấm Sườn Bì Chả Đặc Biệt', brand_name: 'Cơm Tấm Sài Gòn', quantity: 2, unit_price: 100000 },
+            { item_id: 2, order_id: 'SB-882389', dish_name: 'Cơm Cốt Lết Chiên Sốt Mật Ong', brand_name: 'Bếp Xèo Gâu', quantity: 2, unit_price: 60000 },
+            { item_id: 3, order_id: 'SB-882390', dish_name: 'Phở Bò Sa Tế Cay', brand_name: 'Phở Sài Gòn', quantity: 1, unit_price: 80000 },
+            { item_id: 4, order_id: 'SB-882391', dish_name: 'Cơm Tấm Sườn Nướng Trứng Ốp La', brand_name: 'Cơm Tấm Sài Gòn', quantity: 1, unit_price: 85000 },
+            { item_id: 5, order_id: 'SB-882391', dish_name: 'Cơm Thịt Heo Chiên Xù', brand_name: 'Bếp Xèo Gâu', quantity: 1, unit_price: 65000 },
+            { item_id: 6, order_id: 'SB-882392', dish_name: 'Phở Bò Tái Nạm', brand_name: 'Phở Sài Gòn', quantity: 2, unit_price: 65000 },
+            { item_id: 7, order_id: 'SB-882393', dish_name: 'Cơm Gà Xối Mỡ Giòn Rụm', brand_name: 'Bếp Xèo Gâu', quantity: 1, unit_price: 60000 },
+            { item_id: 8, order_id: 'SB-882394', dish_name: 'Combo Bánh Mì Thịt Nướng', brand_name: 'Bánh Mì Sài Gòn', quantity: 2, unit_price: 45000 },
+          ],
+          history: [
+            { history_id: 1, order_id: 'SB-882388', status: 'Placed', changed_at: '2026-11-10 12:15:00', changed_by: 'System', remarks: 'Order submitted' },
+            { history_id: 2, order_id: 'SB-882388', status: 'Kitchen Confirmed', changed_at: '2026-11-10 12:17:00', changed_by: 'Chef_An', remarks: 'Confirmed by kitchen' },
+            { history_id: 3, order_id: 'SB-882388', status: 'Delivered', changed_at: '2026-11-10 12:39:00', changed_by: 'Shipper_04', remarks: 'Delivered on time' },
+            { history_id: 4, order_id: 'SB-882389', status: 'Placed', changed_at: '2026-11-12 18:20:00', changed_by: 'System', remarks: 'Order submitted' },
+            { history_id: 5, order_id: 'SB-882389', status: 'Kitchen Confirmed', changed_at: '2026-11-12 18:22:00', changed_by: 'Chef_Binh', remarks: 'Confirmed by kitchen' },
+            { history_id: 6, order_id: 'SB-882389', status: 'Delivered', changed_at: '2026-11-12 18:50:00', changed_by: 'Shipper_09', remarks: 'COD cash collected' },
+            { history_id: 7, order_id: 'SB-882390', status: 'Placed', changed_at: '2026-11-14 19:05:00', changed_by: 'System', remarks: 'Order submitted' },
+            { history_id: 8, order_id: 'SB-882390', status: 'Rejected', changed_at: '2026-11-14 19:07:00', changed_by: 'Chef_Binh', remarks: 'Ingredient Out of Stock' },
+            { history_id: 9, order_id: 'SB-882391', status: 'Placed', changed_at: '2026-11-16 11:30:00', changed_by: 'System', remarks: 'Order submitted' },
+            { history_id: 10, order_id: 'SB-882392', status: 'Placed', changed_at: '2026-11-16 11:34:00', changed_by: 'System', remarks: 'Order submitted' },
+            { history_id: 11, order_id: 'SB-882393', status: 'Placed', changed_at: '2026-11-16 11:36:00', changed_by: 'System', remarks: 'Order submitted' },
+            { history_id: 12, order_id: 'SB-882394', status: 'Placed', changed_at: '2026-11-16 11:40:00', changed_by: 'System', remarks: 'Order submitted' },
+          ],
+          snapshots: [],
+        };
+      }
+
+      let OfflineDB = createSeedStore();
+      let useOfflineMode = window.location.protocol === 'file:';
+
+      function handleOfflineApi(url, options = {}) {
+        const u = new URL(url, 'http://localhost');
+        const path = u.pathname;
+        const body = options.body ? JSON.parse(options.body) : {};
+        const nowStr = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+        if (path === '/api/hubs') {
+          return { hubs: OfflineDB.hubs };
+        }
+        if (path === '/api/uc1/track') {
+          const id = (u.searchParams.get('order_id') || '').trim().toUpperCase();
+          if (!id) throw new Error('Please enter an Order ID.');
+          const order = OfflineDB.orders.find((o) => o.order_id === id);
+          if (!order) throw new Error(`Order ID ${id} not found.`);
+          const hub = OfflineDB.hubs.find((h) => h.hub_id === order.hub_id);
+          const items = OfflineDB.items.filter((i) => i.order_id === id).map((i) => ({ ...i, line_total: i.quantity * i.unit_price }));
+          const history = OfflineDB.history.filter((h) => h.order_id === id);
+          return { order, hub, items, history };
+        }
+        if (path === '/api/uc2/pending') {
+          const hubId = u.searchParams.get('hub_id') || 'HUB-Q1';
+          const hub = OfflineDB.hubs.find((h) => h.hub_id === hubId);
+          if (!hub) throw new Error(`Hub ${hubId} not found.`);
+          const pending = OfflineDB.orders
+            .filter((o) => o.hub_id === hubId && o.current_status === 'Placed')
+            .map((o) => ({ ...o, items: OfflineDB.items.filter((i) => i.order_id === o.order_id) }));
+          return { hub, pending_orders: pending };
+        }
+        if (path === '/api/uc2/confirm') {
+          const id = String(body.order_id || '').trim().toUpperCase();
+          const staff = String(body.staff_name || 'Chef_An').trim() || 'Chef_An';
+          const order = OfflineDB.orders.find((o) => o.order_id === id);
+          if (!order) throw new Error(`Order ${id} not found.`);
+          if (order.current_status !== 'Placed') throw new Error(`Order ${id} cannot be confirmed from state '${order.current_status}'.`);
+          const hub = OfflineDB.hubs.find((h) => h.hub_id === order.hub_id);
+          if (hub.active_order_count >= hub.max_capacity || hub.status === 'Closed') {
+            throw new Error(`Hub ${hub.hub_id} has reached maximum capacity (${hub.max_capacity}).`);
+          }
+          order.current_status = 'Kitchen Confirmed';
+          hub.active_order_count += 1;
+          if (hub.active_order_count >= hub.max_capacity) hub.status = 'Busy';
+          OfflineDB.history.push({ history_id: OfflineDB.history.length + 1, order_id: id, status: 'Kitchen Confirmed', changed_at: nowStr(), changed_by: staff, remarks: 'Confirmed by kitchen' });
+          return { message: `Order ${id} confirmed! ${hub.hub_id} active load is now ${hub.active_order_count}/${hub.max_capacity}.`, order_id: id, new_status: order.current_status, hub };
+        }
+        if (path === '/api/uc2/reject') {
+          const id = String(body.order_id || '').trim().toUpperCase();
+          const reason = String(body.reason || '').trim();
+          const staff = String(body.staff_name || 'Chef_An').trim() || 'Chef_An';
+          const order = OfflineDB.orders.find((o) => o.order_id === id);
+          if (!order) throw new Error(`Order ${id} not found.`);
+          if (!reason) throw new Error('A structured rejection reason is mandatory.');
+          order.current_status = 'Rejected';
+          OfflineDB.history.push({ history_id: OfflineDB.history.length + 1, order_id: id, status: 'Rejected', changed_at: nowStr(), changed_by: staff, remarks: reason });
+          return { message: `Order ${id} rejected (Reason: ${reason}).`, order_id: id, new_status: 'Rejected' };
+        }
+        if (path === '/api/uc3/vouchers' && (!options.method || options.method === 'GET')) {
+          const search = (u.searchParams.get('search') || '').trim().toUpperCase();
+          const list = [...OfflineDB.vouchers].sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.voucher_code.localeCompare(b.voucher_code));
+          return { vouchers: search ? list.filter((v) => v.voucher_code.includes(search)) : list };
+        }
+        if (path === '/api/uc3/vouchers' && options.method === 'POST') {
+          const code = String(body.voucher_code || '').trim().toUpperCase();
+          if (!code) throw new Error('Voucher code cannot be empty.');
+          if (OfflineDB.vouchers.some((v) => v.voucher_code === code)) throw new Error(`Voucher code ${code} already exists.`);
+          if (body.discount_value <= 0) throw new Error('discount_value must be greater than 0.');
+          if (body.discount_type === 'PERCENT' && body.discount_value > 100) throw new Error('Percentage discount cannot exceed 100%.');
+          if (body.valid_to < body.valid_from) throw new Error('valid_to cannot be earlier than valid_from.');
+          const v = { voucher_code: code, discount_type: body.discount_type, discount_value: Number(body.discount_value), min_order_amount: Number(body.min_order_amount || 0), usage_limit: Number(body.usage_limit || 100), used_count: 0, valid_from: body.valid_from, valid_to: body.valid_to, is_active: true };
+          OfflineDB.vouchers.push(v);
+          return { message: `Voucher ${code} created successfully.`, voucher: v };
+        }
+        if (path === '/api/uc3/vouchers/update') {
+          const code = String(body.voucher_code || '').trim().toUpperCase();
+          const v = OfflineDB.vouchers.find((x) => x.voucher_code === code);
+          if (!v) throw new Error(`Voucher code ${code} not found.`);
+          if (body.valid_to < body.valid_from) throw new Error('valid_to cannot be earlier than valid_from.');
+          if (body.discount_value <= 0) throw new Error('discount_value must be greater than 0.');
+          Object.assign(v, { discount_type: body.discount_type, discount_value: Number(body.discount_value), min_order_amount: Number(body.min_order_amount || 0), usage_limit: Number(body.usage_limit), valid_from: body.valid_from, valid_to: body.valid_to });
+          return { message: `Voucher ${code} updated successfully.`, voucher: v };
+        }
+        if (path === '/api/uc3/vouchers/archive') {
+          const code = String(body.voucher_code || '').trim().toUpperCase();
+          const v = OfflineDB.vouchers.find((x) => x.voucher_code === code);
+          if (!v) throw new Error(`Voucher code ${code} not found.`);
+          v.is_active = false;
+          return { message: `Voucher ${code} archived (is_active = 0).`, voucher_code: code };
+        }
+        if (path === '/api/uc4/snapshots') {
+          return { snapshots: OfflineDB.snapshots.slice(0, 8) };
+        }
+        if (path === '/api/uc4/reports') {
+          const { report_type = 'SALES', hub_id = 'ALL', date_from = '', date_to = '' } = body;
+          if (!date_from || !date_to) throw new Error('Both date_from and date_to are required.');
+          if (date_from > date_to) throw new Error('date_from cannot be after date_to.');
+          const inRange = (o) => {
+            const d = o.created_at.slice(0, 10);
+            return d >= date_from && d <= date_to;
+          };
+          const confirmedStates = ['Kitchen Confirmed', 'Preparing', 'Ready for Pickup', 'Out for Delivery', 'Delivered'];
+          const calcMetrics = (orders) => {
+            const total_orders = orders.length;
+            const confirmed_orders = orders.filter((o) => confirmedStates.includes(o.current_status)).length;
+            const rejected_orders = orders.filter((o) => o.current_status === 'Rejected').length;
+            const delivered = orders.filter((o) => o.current_status === 'Delivered');
+            const net_revenue = delivered.reduce((s, o) => s + o.total_amount, 0);
+            const avg_delivery_mins = delivered.length ? Number((delivered.reduce((s, o) => s + (o.delivery_duration_mins || 0), 0) / delivered.length).toFixed(2)) : 0;
+            const decided = confirmed_orders + rejected_orders;
+            const acceptance_rate_pct = decided ? Number(((confirmed_orders / decided) * 100).toFixed(2)) : 0;
+            return { total_orders, confirmed_orders, rejected_orders, net_revenue, avg_delivery_mins, acceptance_rate_pct };
+          };
+          const filtered = OfflineDB.orders.filter((o) => inRange(o) && (hub_id === 'ALL' || o.hub_id === hub_id));
+          const m = calcMetrics(filtered);
+          const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+          const report = { report_id: `RPT-${ts.slice(0, 8)}-${ts.slice(8)}`, report_type, hub_id, date_from, date_to, date_range: `${date_from} to ${date_to}`, ...m, generated_at: nowStr() };
+          OfflineDB.snapshots.unshift(report);
+          const breakdown = OfflineDB.hubs
+            .filter((h) => hub_id === 'ALL' || h.hub_id === hub_id)
+            .map((h) => ({ hub_id: h.hub_id, hub_name: h.hub_name, ...calcMetrics(OfflineDB.orders.filter((o) => o.hub_id === h.hub_id && inRange(o))) }));
+          return { report, breakdown, snapshots: OfflineDB.snapshots.slice(0, 8), notice: m.total_orders === 0 ? 'No order records found for the selected period.' : null };
+        }
+        if (path === '/api/reset') {
+          OfflineDB = createSeedStore();
+          return { message: 'Demo database reset to clean seeded state.' };
+        }
+        throw new Error(`Endpoint not found: ${path}`);
+      }
+
       async function apiRequest(url, options = {}) {
-        const res = await fetch(url, {
-          headers: { 'Content-Type': 'application/json' },
-          ...options,
-        });
-        let data = {};
+        if (useOfflineMode) {
+          return handleOfflineApi(url, options);
+        }
         try {
-          data = await res.json();
-        } catch (_) {
-          data = {};
+          const res = await fetch(url, {
+            headers: { 'Content-Type': 'application/json' },
+            ...options,
+          });
+          let data = {};
+          try {
+            data = await res.json();
+          } catch (_) {
+            data = {};
+          }
+          if (!res.ok) {
+            throw new Error(data.error || `Request failed (${res.status})`);
+          }
+          return data;
+        } catch (err) {
+          if (err instanceof TypeError) {
+            useOfflineMode = true;
+            return handleOfflineApi(url, options);
+          }
+          throw err;
         }
-        if (!res.ok) {
-          throw new Error(data.error || `Request failed (${res.status})`);
-        }
-        return data;
       }
 
       function escapeHtml(str) {

@@ -1,0 +1,34 @@
+@startuml uc4_modified_sequence_diagram
+title Modified Sequence Diagram with Data Access & SQL - UC4: Produce Management Reports (author: 524H0127)
+actor Manager
+participant "ManagementReportView" as View <<boundary>>
+participant "ReportController" as Ctrl <<control>>
+participant "ReportDAO" as RDAO <<DataAccess>>
+participant "ManagementReport" as Entity <<entity>>
+database "saigonbite.db" as DB
+
+Manager -> View : clickGenerateReport('SALES', 'ALL', '2026-11-01', '2026-11-30')
+View -> Ctrl : generateReport('SALES', 'ALL', '2026-11-01', '2026-11-30')
+
+alt Valid Date Range [dateFrom <= dateTo]
+  Ctrl -> RDAO : aggregateOrderMetrics('ALL', dateFrom, dateTo)
+  RDAO -> DB : SELECT COUNT(*), SUM(...), AVG(...) FROM orders WHERE date(created_at) BETWEEN ? AND ?
+  DB --> RDAO : aggregatedRow
+  RDAO --> Ctrl : metricsDict
+
+  Ctrl -> RDAO : getHubBreakdown(dateFrom, dateTo)
+  RDAO -> DB : SELECT h.hub_id, h.hub_name, COUNT(...), SUM(...) FROM hubs h LEFT JOIN orders o ... GROUP BY h.hub_id
+  DB --> RDAO : hubBreakdownRows
+  RDAO --> Ctrl : breakdownList
+
+  Ctrl -> Entity ** : <<create>> fromMetrics('SALES', 'ALL', dateFrom, dateTo, metricsDict)
+  Ctrl -> RDAO : saveReportSnapshot(report)
+  RDAO -> DB : INSERT INTO management_reports (...) VALUES (...)
+
+  Ctrl --> View : (report, breakdownList)
+  View --> Manager : renderReportDashboard(report, breakdownList)
+else Invalid Date Range [dateFrom > dateTo] (Exception E1)
+  Ctrl --> View : raise ValueError('date_from cannot be after date_to.')
+  View --> Manager : showAlert('Start date must precede end date.')
+end
+@enduml

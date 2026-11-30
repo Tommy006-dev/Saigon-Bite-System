@@ -1,0 +1,16 @@
+@startuml uc2_ssd
+title UC2 System Sequence Diagram: Confirm or Reject an Incoming Order (author: 524H0129)
+actor "Kitchen Staff" as Staff
+participant ":OFDHSystem" as System
+
+Staff -> System : viewIncomingOrders(hubId)
+System --> Staff : returnPendingOrders(orders, hubCapacity)
+
+alt Confirm Order [load < maxCapacity]
+  Staff -> System : confirmOrder(orderId)
+  System --> Staff : returnUpdatedOrder('Kitchen Confirmed', newHubLoad)
+else Reject Order
+  Staff -> System : rejectOrder(orderId, reason)
+  System --> Staff : returnUpdatedOrder('Rejected', reason)
+end
+@enduml

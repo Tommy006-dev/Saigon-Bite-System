@@ -1,0 +1,22 @@
+@startuml uc1_sequence_diagram
+title UC1 Three-Layer Sequence Diagram (author: 524H0129)
+actor Customer
+participant "OrderTrackingView" as View <<boundary>>
+participant "OrderTrackingController" as Ctrl <<control>>
+participant "OrderDAO" as ODAO <<DataAccess>>
+participant "HubDAO" as HDAO <<DataAccess>>
+participant "OrderStatusHistoryDAO" as HistDAO <<DataAccess>>
+
+Customer -> View : submitOrderId('SB-882391')
+View -> Ctrl : trackOrder('SB-882391')
+Ctrl -> ODAO : findById('SB-882391')
+ODAO --> Ctrl : order
+Ctrl -> HDAO : findById(order.hubId)
+HDAO --> Ctrl : hub
+Ctrl -> ODAO : findItemsByOrderId('SB-882391')
+ODAO --> Ctrl : items
+Ctrl -> HistDAO : findByOrderId('SB-882391')
+HistDAO --> Ctrl : historyLogs
+Ctrl --> View : {order, hub, items, historyLogs}
+View --> Customer : displayOrderDetails(...)
+@enduml

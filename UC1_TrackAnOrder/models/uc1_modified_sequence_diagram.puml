@@ -1,0 +1,40 @@
+@startuml uc1_modified_sequence_diagram
+title Modified Sequence Diagram with Data Access & SQL - UC1: Track an Order (author: 524H0129)
+actor Customer
+participant "OrderTrackingView" as View <<boundary>>
+participant "OrderTrackingController" as Ctrl <<control>>
+participant "OrderDAO" as ODAO <<DataAccess>>
+participant "HubDAO" as HDAO <<DataAccess>>
+participant "OrderStatusHistoryDAO" as HistDAO <<DataAccess>>
+database "saigonbite.db" as DB
+
+Customer -> View : submitOrderId('SB-882391')
+View -> Ctrl : trackOrder('SB-882391')
+Ctrl -> ODAO : findById('SB-882391')
+ODAO -> DB : SELECT * FROM orders WHERE order_id = ?
+DB --> ODAO : orderRow / NULL
+ODAO --> Ctrl : order / None
+
+alt Order Found
+  Ctrl -> HDAO : findById(order.hubId)
+  HDAO -> DB : SELECT * FROM hubs WHERE hub_id = ?
+  DB --> HDAO : hubRow
+  HDAO --> Ctrl : hub
+
+  Ctrl -> ODAO : findItemsByOrderId('SB-882391')
+  ODAO -> DB : SELECT * FROM order_items WHERE order_id = ?
+  DB --> ODAO : itemRows
+  ODAO --> Ctrl : items
+
+  Ctrl -> HistDAO : findByOrderId('SB-882391')
+  HistDAO -> DB : SELECT * FROM order_status_history WHERE order_id = ? ORDER BY changed_at ASC
+  DB --> HistDAO : historyRows
+  HistDAO --> Ctrl : historyLogs
+
+  Ctrl --> View : {order, hub, items, historyLogs}
+  View --> Customer : displayOrderDetails(order, hub, items, historyLogs)
+else Order Not Found (Exception E1)
+  Ctrl --> View : raise ValueError('Order ID not found')
+  View --> Customer : displayError('Order ID not found')
+end
+@enduml

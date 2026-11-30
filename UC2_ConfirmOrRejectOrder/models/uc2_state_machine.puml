@@ -1,0 +1,9 @@
+@startuml uc2_state_machine
+title UC2 Order Intake State Machine Diagram (author: 524H0129)
+
+[*] --> Placed : submitOrder()
+Placed --> KitchenConfirmed : confirmOrder() [load < max]
+Placed --> Rejected : rejectOrder(reason)
+KitchenConfirmed --> [*]
+Rejected --> [*]
+@enduml

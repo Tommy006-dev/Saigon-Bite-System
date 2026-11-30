@@ -1,0 +1,36 @@
+@startuml 04_subsystem_use_case_diagram
+left to right direction
+title SaigonBite OFDH Subsystem Use Case Diagram (author: 524H0127)
+
+actor "Customer" as Customer
+actor "Local Customer" as LocalCust
+actor "Foreign Tourist" as Tourist
+actor "Kitchen Staff" as Kitchen
+actor "Admin" as Admin
+actor "System Clock\n(Temporal)" as Clock
+actor "Manager" as Manager
+
+Customer <|-- LocalCust
+Customer <|-- Tourist
+
+rectangle "SaigonBite Order, Promotion & Reporting Subsystem" {
+  usecase "UC1: Track an order\n(author: 524H0129)" as UC1
+  usecase "View Status\nHistory Logs" as UC1_Ext
+  usecase "UC2: Confirm or reject\nan incoming order\n(author: 524H0129)" as UC2
+  usecase "Select Rejection\nReason" as UC2_Ext
+  usecase "UC3: Manage vouchers\n(author: 524H0127)" as UC3
+  usecase "Validate Voucher\nRules" as UC3_Inc
+  usecase "UC4: Produce management\nreports\n(author: 524H0127)" as UC4
+
+  UC1 <.. UC1_Ext : <<extend>>
+  UC2 <.. UC2_Ext : <<extend>>
+  UC3 ..> UC3_Inc : <<include>>
+}
+
+Customer -- UC1
+Kitchen -- UC2
+Admin -- UC3
+Clock -- UC3
+Clock -- UC4
+Manager -- UC4
+@enduml

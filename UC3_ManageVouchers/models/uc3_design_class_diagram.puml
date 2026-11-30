@@ -1,0 +1,47 @@
+@startuml uc3_design_class_diagram
+title UC3 Three-Layer Design Class Diagram (author: 524H0127)
+skinparam classAttributeIconSize 0
+
+class VoucherAdminView <<boundary>> {
+  - adminUser: str
+  + displayVoucherTable(vouchers: list): void
+  + showCreateForm(): dict
+  + showMessage(msg: str): void
+}
+
+class VoucherController <<control>> {
+  - voucherDAO: VoucherDAO
+  + listVouchers(): list
+  + createVoucher(data: dict): Voucher
+  + updateVoucher(code: str, updates: dict): bool
+  + archiveVoucher(code: str): bool
+}
+
+class Voucher <<entity>> {
+  - voucherCode: str
+  - discountType: str
+  - discountValue: float
+  - minOrderAmount: float
+  - usageLimit: int
+  - usedCount: int
+  - validFrom: str
+  - validTo: str
+  - isActive: bool
+  + validateRules(): bool
+  + deactivate(): void
+}
+
+class VoucherDAO <<DataAccess>> {
+  - dbPath: str
+  + findAll(): list
+  + findByCode(code: str): Voucher
+  + insert(v: Voucher): void
+  + update(v: Voucher): void
+  + setInactive(code: str): void
+}
+
+VoucherAdminView --> VoucherController
+VoucherController ..> Voucher
+VoucherController --> VoucherDAO
+VoucherDAO ..> Voucher
+@enduml

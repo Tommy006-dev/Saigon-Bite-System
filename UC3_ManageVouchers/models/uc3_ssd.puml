@@ -1,0 +1,19 @@
+@startuml uc3_ssd
+title UC3 System Sequence Diagram: Manage Vouchers (author: 524H0127)
+actor Admin
+participant ":OFDHSystem" as System
+
+Admin -> System : listAllVouchers()
+System --> Admin : displayVoucherList(vouchers)
+
+alt Create Voucher
+  Admin -> System : createVoucher(code, type, val, minAmt, limit, validFrom, validTo)
+  System --> Admin : confirmVoucherCreated(voucher)
+else Update Voucher
+  Admin -> System : updateVoucher(code, updates)
+  System --> Admin : confirmVoucherUpdated(voucher)
+else Archive Voucher
+  Admin -> System : archiveVoucher(code)
+  System --> Admin : confirmVoucherArchived(code)
+end
+@enduml

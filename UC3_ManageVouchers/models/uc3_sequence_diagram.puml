@@ -1,0 +1,19 @@
+@startuml uc3_sequence_diagram
+title UC3 Three-Layer Sequence Diagram (author: 524H0127)
+actor Admin
+participant "VoucherAdminView" as View <<boundary>>
+participant "VoucherController" as Ctrl <<control>>
+participant "Voucher" as Entity <<entity>>
+participant "VoucherDAO" as DAO <<DataAccess>>
+
+Admin -> View : submitCreateVoucher(voucherData)
+View -> Ctrl : createVoucher(voucherData)
+Ctrl -> DAO : findByCode(code)
+DAO --> Ctrl : None (code is unique)
+Ctrl -> Entity ** : <<create>> Voucher(voucherData)
+Ctrl -> Entity : validateRules()
+Entity --> Ctrl : True
+Ctrl -> DAO : insert(voucher)
+Ctrl --> View : voucher
+View --> Admin : showMessage('Voucher Created')
+@enduml

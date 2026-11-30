@@ -1,0 +1,17 @@
+@startuml uc1_activity_diagram
+title UC1 Activity Diagram: Track an Order (author: 524H0129)
+|Customer|
+start
+:Open Order Tracking Screen;
+:Enter Order ID & Click Track;
+|OFDH System|
+:Query Order by Order ID;
+if (Order Exists?) then (No)
+  |Customer|
+  #FCE8E6:Display 'Order ID Not Found'\nValidation Message;
+else (Yes)
+  |OFDH System|
+  #E6F4EA:Load OrderItems & StatusHistory\nDisplay Status & Timeline;
+endif
+stop
+@enduml

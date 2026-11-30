@@ -1,0 +1,45 @@
+@startuml uc2_modified_sequence_diagram
+title Modified Sequence Diagram with Data Access & SQL - UC2: Confirm or Reject Order (author: 524H0129)
+actor "Kitchen Staff" as Staff
+participant "KitchenOrderView" as View <<boundary>>
+participant "KitchenOrderController" as Ctrl <<control>>
+participant "OrderDAO" as ODAO <<DataAccess>>
+participant "HubDAO" as HDAO <<DataAccess>>
+participant "OrderStatusHistoryDAO" as HistDAO <<DataAccess>>
+database "saigonbite.db" as DB
+
+alt Confirm Order [order.currentStatus == 'Placed' & load < maxCapacity]
+  Staff -> View : clickConfirm('SB-882391')
+  View -> Ctrl : confirmOrder('SB-882391', 'Chef_An')
+  Ctrl -> ODAO : findById('SB-882391')
+  ODAO -> DB : SELECT * FROM orders WHERE order_id = ?
+  DB --> ODAO : orderRow ('Placed', 'HUB-Q1')
+  ODAO --> Ctrl : order
+
+  Ctrl -> HDAO : findById('HUB-Q1')
+  HDAO -> DB : SELECT * FROM hubs WHERE hub_id = ?
+  DB --> HDAO : hubRow (active=14, max=20)
+  HDAO --> Ctrl : hub
+
+  Ctrl -> ODAO : updateStatus('SB-882391', 'Kitchen Confirmed')
+  ODAO -> DB : UPDATE orders SET current_status = 'Kitchen Confirmed' WHERE order_id = ?
+
+  Ctrl -> HDAO : updateActiveCount('HUB-Q1', 15, 'Open')
+  HDAO -> DB : UPDATE hubs SET active_order_count = 15, status = 'Open' WHERE hub_id = ?
+
+  Ctrl -> HistDAO : insertLog('SB-882391', 'Kitchen Confirmed', 'Chef_An', 'Confirmed by kitchen')
+  HistDAO -> DB : INSERT INTO order_status_history (...) VALUES (...)
+
+  Ctrl --> View : True
+  View --> Staff : showActionResult('Order Confirmed (Load: 15/20)')
+else Reject Order [Exception E1: Out of Stock / Hub Overloaded]
+  Staff -> View : clickReject('SB-882393', 'Ingredient Out of Stock')
+  View -> Ctrl : rejectOrder('SB-882393', 'Ingredient Out of Stock', 'Chef_An')
+  Ctrl -> ODAO : updateStatus('SB-882393', 'Rejected')
+  ODAO -> DB : UPDATE orders SET current_status = 'Rejected' WHERE order_id = ?
+  Ctrl -> HistDAO : insertLog('SB-882393', 'Rejected', 'Chef_An', 'Ingredient Out of Stock')
+  HistDAO -> DB : INSERT INTO order_status_history (...) VALUES (...)
+  Ctrl --> View : True
+  View --> Staff : showActionResult('Order Rejected & Logged')
+end
+@enduml

@@ -1,0 +1,15 @@
+@startuml uc1_ssd
+title UC1 System Sequence Diagram: Track an Order (author: 524H0129)
+actor Customer
+participant ":OFDHSystem" as System
+
+Customer -> System : openOrderTracking()
+System --> Customer : promptOrderId()
+Customer -> System : trackOrder(orderId)
+
+alt Valid Order ID
+  System --> Customer : displayOrderDetails(order, hub, items, historyLogs)
+else Invalid Order ID
+  System --> Customer : displayError('Order ID not found')
+end
+@enduml

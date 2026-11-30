@@ -1,0 +1,21 @@
+@startuml uc2_sequence_diagram
+title UC2 Three-Layer Sequence Diagram (author: 524H0129)
+actor "Kitchen Staff" as Staff
+participant "KitchenOrderView" as View <<boundary>>
+participant "KitchenOrderController" as Ctrl <<control>>
+participant "OrderDAO" as ODAO <<DataAccess>>
+participant "HubDAO" as HDAO <<DataAccess>>
+participant "OrderStatusHistoryDAO" as HistDAO <<DataAccess>>
+
+Staff -> View : clickConfirm('SB-882391')
+View -> Ctrl : confirmOrder('SB-882391', 'Chef_An')
+Ctrl -> ODAO : findById('SB-882391')
+ODAO --> Ctrl : order
+Ctrl -> HDAO : findById(order.hubId)
+HDAO --> Ctrl : hub [load < maxCapacity]
+Ctrl -> ODAO : updateStatus('SB-882391', 'Kitchen Confirmed')
+Ctrl -> HDAO : updateActiveCount(order.hubId, 15, 'Open')
+Ctrl -> HistDAO : insertLog('SB-882391', 'Kitchen Confirmed', 'Chef_An', 'Confirmed by kitchen')
+Ctrl --> View : True
+View --> Staff : showActionResult('Order Confirmed')
+@enduml

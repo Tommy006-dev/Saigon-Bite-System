@@ -1,0 +1,24 @@
+@startuml uc2_activity_diagram
+title UC2 Activity Diagram: Confirm or Reject an Incoming Order (author: 524H0129)
+|Kitchen Staff|
+start
+:Open Hub Incoming Queue;
+|OFDH System|
+:Fetch 'Placed' Orders & Hub Load;
+|Kitchen Staff|
+:Inspect Items, Stock & Capacity;
+if (Decision?) then ([Confirm])
+  |OFDH System|
+  if (Load < Max?) then (Yes)
+    #E6F4EA:Set 'Kitchen Confirmed',\nLoad + 1 & Log History;
+  else (No)
+    #FCE8E6:Block Confirm\n('Hub Capacity Full');
+  endif
+else ([Reject])
+  |Kitchen Staff|
+  :Select Mandatory Rejection Reason;
+  |OFDH System|
+  #FCE8E6:Set Status = 'Rejected'\n& Log Rejection Reason;
+endif
+stop
+@enduml
