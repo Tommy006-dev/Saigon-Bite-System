@@ -11,7 +11,7 @@ Project Links:
 - Interactive UI Prototype (HTML5/JS): https://github.com/Tommy006-dev/Saigon-Bite-System/blob/v1.0-part3/views/saigonbite_ofdh.html
 - Figma / UI Design Link: 
 - Shared Google Drive Folder (TeamF9_RAD_Sem01_2627): https://drive.google.com/drive/folders/1-ik90_iD5YvXtTQj0yJwsWffIKF7y3E7?usp=sharing
-- Final Project Video (TeamF9_Project_for_SaigonBite.mp4): [Insert YouTube / Google Drive video link for Sprint 3 Final Submission]
+- Final Project Video (TeamF9_Project_for_SaigonBite.mp4): 
 
 Quick Run Instructions:
 1. Initialize SQLite 3 database: python database/init_db.py
